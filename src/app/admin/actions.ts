@@ -81,3 +81,21 @@ export async function publishCatalogItem(formData: FormData) {
   revalidatePath("/admin"); revalidatePath(entityType === "course" ? "/courses" : "/opportunities");
   redirect("/admin?published=1");
 }
+
+
+export async function updateOpportunityStatus(formData: FormData) {
+  const opportunityId = formData.get("opportunityId");
+  const status = formData.get("status");
+  if (typeof opportunityId !== "string" || !UUID_PATTERN.test(opportunityId) ||
+      !["upcoming", "open", "closed", "unverified"].includes(String(status))) {
+    redirect("/admin?error=status");
+  }
+  const { supabase } = await requireEditor();
+  const { error } = await supabase.from("opportunities")
+    .update({ opportunity_status: status })
+    .eq("id", opportunityId);
+  if (error) redirect("/admin?error=status");
+  revalidatePath("/admin");
+  revalidatePath("/opportunities");
+  redirect("/admin?statusUpdated=1");
+}
