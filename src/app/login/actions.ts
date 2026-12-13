@@ -7,7 +7,8 @@ export async function signInWithGoogle(formData: FormData) {
   const requestedNext = formData.get("next");
   const next = typeof requestedNext === "string" &&
     requestedNext.startsWith("/") &&
-    !requestedNext.startsWith("//")
+    !requestedNext.startsWith("//") &&
+    !requestedNext.includes("\\")
     ? requestedNext
     : "/dashboard";
 
@@ -24,7 +25,7 @@ export async function signInWithGoogle(formData: FormData) {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: `${origin.replace(/\\/$/, "")}/auth/callback?next=${encodeURIComponent(next)}`,
+      redirectTo: origin.replace(/\/$/, "") + "/auth/callback?next=" + encodeURIComponent(next),
       queryParams: { access_type: "offline", prompt: "consent" },
     },
   });
