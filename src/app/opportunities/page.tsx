@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { saveOpportunity } from "./actions";
 
 type PageProps = { searchParams: Promise<{ q?: string }> };
 
@@ -9,7 +10,7 @@ function formatDeadline(value: string | null) {
 }
 
 export default async function OpportunitiesPage({ searchParams }: PageProps) {
-  const { q = "" } = await searchParams;
+  const { q = "", saved, save } = await searchParams;
   let opportunities: Array<{
     id: string; title: string; organization: string; description: string;
     eligible_countries: string[]; education_levels: string[]; min_age: number | null;
@@ -51,6 +52,8 @@ export default async function OpportunitiesPage({ searchParams }: PageProps) {
           <input name="q" defaultValue={q} placeholder="Search opportunity titles" className="min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm outline-none focus:border-[#3867F5] focus:ring-4 focus:ring-blue-100" />
           <button className="rounded-full bg-[#101B35] px-6 py-3 text-sm font-bold text-white" type="submit">Search</button>
         </form>
+        {saved && <p role="status" className="mt-6 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Opportunity saved to your dashboard.</p>}
+        {save === "error" && <p role="alert" className="mt-6 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">The opportunity could not be saved. Please sign in and try again.</p>}
         {!available ? (
           <div className="mt-10 rounded-2xl border border-amber-200 bg-amber-50 p-7 text-sm leading-6 text-amber-900">
             The opportunity catalog is not connected yet. Listings will appear after the ASPIRE database is provisioned and verified.
@@ -78,7 +81,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps) {
                   <div className="col-span-2"><dt className="font-bold text-slate-500">Eligible countries</dt><dd className="mt-1 text-slate-700">{item.eligible_countries.join(", ") || "Check official requirements"}</dd></div>
                 </dl>
                 {item.funding_details && <p className="mt-4 text-sm text-slate-600">{item.funding_details}</p>}
-                <a href={item.application_url} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex text-sm font-bold text-[#3867F5] hover:underline">Official application page ↗</a>
+                <div className="mt-5 flex flex-wrap items-center gap-5"><a href={item.application_url} target="_blank" rel="noopener noreferrer" className="inline-flex text-sm font-bold text-[#3867F5] hover:underline">Official application page ↗</a><form action={saveOpportunity}><input type="hidden" name="opportunityId" value={item.id} /><input type="hidden" name="returnTo" value={q ? "/opportunities?q=" + encodeURIComponent(q) : "/opportunities"} /><button type="submit" className="text-sm font-bold text-[#101B35] hover:underline">Save opportunity +</button></form></div>
               </article>
             ))}
           </div>
