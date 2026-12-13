@@ -22,7 +22,7 @@ export async function updateStudentProfile(formData: FormData) {
       nationality.length > 100 || institution.length > 160 || (age !== null && (!Number.isInteger(age) || age < 13 || age > 100))) {
     redirect("/profile?error=invalid");
   }
-  const { error } = await supabase.from("profiles").update({
+  const { error } = await supabase.from("profiles").upsert({
     id: user.id,
     full_name: fullName || null,
     country_of_residence: country,
@@ -30,7 +30,7 @@ export async function updateStudentProfile(formData: FormData) {
     education_level: education || null,
     institution: institution || null,
     age_years: age,
-  }).eq("id", user.id);
+  }, { onConflict: "id" });
   if (error) redirect("/profile?error=save");
   revalidatePath("/profile");
   revalidatePath("/matches");
