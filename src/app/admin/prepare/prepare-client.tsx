@@ -8,7 +8,7 @@ type Submission = {
   source_url: string; submission_data: { description?: string; organization?: string }; catalog_record_id: string | null;
 };
 
-export default function PrepareCatalogPage({ submissions, courseCategories, opportunityCategories }: {
+export default function PrepareCatalogPage({ submissions, courseCategories, opportunityCategories, message }: {
   submissions: Submission[]; courseCategories: Category[]; opportunityCategories: Category[]; message?: string;
 }) {
   return <main className="min-h-screen bg-[#f5f7fc]">
