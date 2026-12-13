@@ -57,7 +57,7 @@ begin
   end if;
 
   v_slug := trim(both '-' from regexp_replace(
-    lower(unaccent(btrim(p_title))), '[^a-z0-9]+', '-', 'g'
+    lower(btrim(p_title)), '[^a-z0-9]+', '-', 'g'
   )) || '-' || left(p_submission_id::text, 8);
 
   if p_catalog_type = 'course' then
