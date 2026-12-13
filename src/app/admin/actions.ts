@@ -101,6 +101,106 @@ export async function updateOpportunityStatus(formData: FormData) {
 }
 
 
+function isHttpUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "https:" || url.protocol === "http:") && !!url.hostname;
+  } catch {
+    return false;
+  }
+}
+
+export async function updateCatalogItem(formData: FormData) {
+  const entityType = formData.get("entityType");
+  const entityId = formData.get("entityId");
+  const title = formData.get("title");
+  const description = formData.get("description");
+  const sourceUrl = formData.get("sourceUrl");
+  const destinationUrl = formData.get("destinationUrl");
+  const organization = formData.get("organization");
+
+  if ((entityType !== "course" && entityType !== "opportunity") ||
+      typeof entityId !== "string" || !UUID_PATTERN.test(entityId) ||
+      typeof title !== "string" || title.trim().length < 4 || title.trim().length > 160 ||
+      typeof description !== "string" || description.trim().length < 20 || description.trim().length > 5000 ||
+      typeof sourceUrl !== "string" || !isHttpUrl(sourceUrl.trim()) ||
+      typeof destinationUrl !== "string" || !isHttpUrl(destinationUrl.trim()) ||
+      (entityType === "opportunity" && (typeof organization !== "string" || organization.trim().length < 2 || organization.trim().length > 160))) {
+    redirect("/admin?error=edit");
+  }
+
+  const { supabase } = await requireEditor();
+  const common = {
+    title: title.trim(),
+    slug: slugify(title.trim()) + "-" + entityId.slice(0, 8),
+    description: description.trim(),
+    source_url: sourceUrl.trim(),
+    verification_status: "unverified",
+    publication_status: "draft",
+  };
+
+  if (entityType === "course") {
+    const { error } = await supabase.from("courses").update({
+      ...common,
+      course_url: destinationUrl.trim(),
+      last_verified_at: null,
+    }).eq("id", entityId);
+    if (error) redirect("/admin?error=edit");
+    revalidatePath("/courses");
+  } else {
+    const countries = parseList(formData.get("eligibleCountries"));
+    const nationalities = parseList(formData.get("eligibleNationalities"));
+    const educationLevels = [...new Set(formData.getAll("educationLevels")
+      .filter((value): value is string => typeof value === "string")
+      .map(value => value.trim()).filter(Boolean))];
+    const requiredDocuments = parseList(formData.get("requiredDocuments"));
+    const academicRequirements = String(formData.get("academicRequirements") ?? "").trim();
+    const fundingDetails = String(formData.get("fundingDetails") ?? "").trim();
+    const minAgeRaw = String(formData.get("minAge") ?? "").trim();
+    const maxAgeRaw = String(formData.get("maxAge") ?? "").trim();
+    const minAge = minAgeRaw ? Number(minAgeRaw) : null;
+    const maxAge = maxAgeRaw ? Number(maxAgeRaw) : null;
+    const fundingType = String(formData.get("fundingType") ?? "");
+    const openAt = optionalDate(formData.get("applicationOpenAt"));
+    const deadline = optionalDate(formData.get("deadlineAt"));
+    const allowedEducation = ["secondary", "undergraduate", "graduate", "postgraduate", "other"];
+    if (educationLevels.some(level => !allowedEducation.includes(level)) ||
+        (minAge !== null && (!Number.isInteger(minAge) || minAge < 13 || minAge > 100)) ||
+        (maxAge !== null && (!Number.isInteger(maxAge) || maxAge < 13 || maxAge > 100)) ||
+        (minAge !== null && maxAge !== null && minAge > maxAge) ||
+        openAt === undefined || deadline === undefined ||
+        (openAt && deadline && openAt > deadline) ||
+        academicRequirements.length > 1500 || fundingDetails.length > 1500 ||
+        !["fully_funded", "partially_funded", "stipend", "unfunded", "unspecified"].includes(fundingType)) {
+      redirect("/admin?error=edit");
+    }
+    const { error } = await supabase.from("opportunities").update({
+      ...common,
+      organization: (organization as string).trim(),
+      application_url: destinationUrl.trim(),
+      eligible_countries: countries,
+      eligible_nationalities: nationalities,
+      education_levels: educationLevels,
+      required_documents: requiredDocuments,
+      academic_requirements: academicRequirements || null,
+      funding_details: fundingDetails || null,
+      min_age: minAge,
+      max_age: maxAge,
+      funding_type: fundingType,
+      application_open_at: openAt,
+      deadline_at: deadline,
+      verified_at: null,
+      opportunity_status: "unverified",
+    }).eq("id", entityId);
+    if (error) redirect("/admin?error=edit");
+    revalidatePath("/opportunities");
+    revalidatePath("/matches");
+  }
+  revalidatePath("/admin");
+  redirect("/admin?edited=1");
+}
+
+
 function slugify(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120);
