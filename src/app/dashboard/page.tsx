@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth/guards";
 import { SignOutButton } from "./sign-out-button";
 import { addChecklistTask, createApplicationReminder, toggleChecklistTask, updateApplicationStatus } from "./actions";
 
@@ -12,9 +12,8 @@ type Props = { searchParams: Promise<{ error?: string; updated?: string }> };
 
 export default async function DashboardPage({ searchParams }: Props) {
   const params = await searchParams;
+  const user = await requireUser();
   const supabase = await createClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user) redirect("/login");
 
   const [coursesResult, opportunitiesResult, applicationsResult, notificationsResult, remindersResult] = await Promise.all([
     supabase.from("saved_courses")
@@ -52,8 +51,7 @@ export default async function DashboardPage({ searchParams }: Props) {
   const applications = (applicationsResult.data ?? []) as unknown as StudentApplication[];
   const notifications = notificationsResult.data ?? [];
   const reminders = remindersResult.data ?? [];
-  const displayName = user.user_metadata?.full_name ??
-    user.user_metadata?.name ??
+  const displayName = user.name ??
     user.email?.split("@")[0] ??
     "Student";
   const databaseReady = !coursesResult.error && !opportunitiesResult.error && !applicationsResult.error && !remindersResult.error;
