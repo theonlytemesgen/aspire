@@ -2,12 +2,16 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SignOutButton } from "./sign-out-button";
+import { addChecklistTask, toggleChecklistTask, updateApplicationStatus } from "./actions";
 
 type SavedCourse = { created_at: string; courses: { title: string; course_url: string } | null };
 type SavedOpportunity = { created_at: string; opportunities: { title: string; organization: string; application_url: string } | null };
-type StudentApplication = { id: string; status: string; opportunities: { title: string; organization: string } | null };
+type StudentApplication = { id: string; status: string; opportunities: { title: string; organization: string } | null; application_checklists: Array<{ id: string; task: string; is_completed: boolean; due_at: string | null; sort_order: number }> };
 
-export default async function DashboardPage() {
+type Props = { searchParams: Promise<{ error?: string; updated?: string }> };
+
+export default async function DashboardPage({ searchParams }: Props) {
+  const params = await searchParams;
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/login");
@@ -24,7 +28,7 @@ export default async function DashboardPage() {
       .order("created_at", { ascending: false })
       .limit(6),
     supabase.from("applications")
-      .select("id,status,opportunities(title,organization)")
+      .select("id,status,opportunities(title,organization),application_checklists(id,task,is_completed,due_at,sort_order)")
       .eq("user_id", user.id)
       .order("updated_at", { ascending: false })
       .limit(6),
@@ -62,6 +66,8 @@ export default async function DashboardPage() {
         <h1 className="mt-3 font-display text-4xl text-[#101B35]">Welcome, {displayName}.</h1>
         <p className="mt-3 max-w-2xl text-slate-600">Your personal space for learning plans and opportunities. Your saved items and application progress will stay connected to your account.</p>
 
+        {params.updated && <p role="status" className="mt-6 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">Your application tracker was updated.</p>}
+        {params.error && <p role="alert" className="mt-6 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">Could not save that change. Please check the form and try again.</p>}
         {!databaseReady && (
           <div role="status" className="mt-7 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             Your database tables are not ready yet. Once the ASPIRE migration is applied, your saved items and applications will appear here.
@@ -117,12 +123,40 @@ export default async function DashboardPage() {
 
         <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
           <h2 className="font-bold text-[#101B35]">Application tracker</h2>
-          {applications.length === 0 ? <p className="mt-4 text-sm text-slate-500">You have not started tracking an application yet.</p> : (
-            <ul className="mt-4 divide-y divide-slate-100">
+          {applications.length === 0 ? <p className="mt-4 text-sm text-slate-500">You have not started tracking an application yet. Add one from the opportunities page.</p> : (
+            <ul className="mt-4 space-y-5">
               {applications.map((item) => (
-                <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <div><p className="text-sm font-semibold text-[#101B35]">{item.opportunities?.title ?? "Opportunity unavailable"}</p><p className="mt-1 text-xs text-slate-500">{item.opportunities?.organization}</p></div>
-                  <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold capitalize text-[#3867F5]">{item.status.replace("_", " ")}</span>
+                <li key={item.id} className="rounded-xl border border-slate-100 p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div><p className="text-sm font-semibold text-[#101B35]">{item.opportunities?.title ?? "Opportunity unavailable"}</p><p className="mt-1 text-xs text-slate-500">{item.opportunities?.organization}</p></div>
+                    <form action={updateApplicationStatus} className="flex items-center gap-2">
+                      <input type="hidden" name="applicationId" value={item.id}/>
+                      <label htmlFor={"status-"+item.id} className="sr-only">Application status</label>
+                      <select id={"status-"+item.id} name="status" defaultValue={item.status} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
+                        <option value="interested">Interested</option><option value="preparing">Preparing</option><option value="submitted">Submitted</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option><option value="withdrawn">Withdrawn</option>
+                      </select>
+                      <button className="rounded-lg bg-[#101B35] px-3 py-2 text-xs font-bold text-white">Update</button>
+                    </form>
+                  </div>
+                  <div className="mt-4 border-t border-slate-100 pt-3">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Your checklist</p>
+                    {item.application_checklists?.length ? (
+                      <ul className="mt-2 space-y-2">
+                        {item.application_checklists.sort((a,b)=>a.sort_order-b.sort_order).map((task)=>(
+                          <li key={task.id}><form action={toggleChecklistTask} className="flex items-center gap-2">
+                            <input type="hidden" name="taskId" value={task.id}/><input type="hidden" name="completed" value={String(!task.is_completed)}/>
+                            <button type="submit" aria-label={(task.is_completed ? "Mark incomplete: " : "Mark complete: ")+task.task} className={"h-4 w-4 rounded border "+(task.is_completed?"border-emerald-600 bg-emerald-600":"border-slate-300")}>{task.is_completed?"✓":""}</button>
+                            <span className={"text-sm "+(task.is_completed?"text-slate-400 line-through":"text-slate-700")}>{task.task}</span>
+                          </form></li>
+                        ))}
+                      </ul>
+                    ) : <p className="mt-2 text-xs text-slate-400">No checklist tasks yet.</p>}
+                    <form action={addChecklistTask} className="mt-3 flex flex-wrap gap-2">
+                      <input type="hidden" name="applicationId" value={item.id}/>
+                      <input name="task" required minLength={2} maxLength={180} placeholder="Add a preparation task" className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-xs"/>
+                      <button className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-[#101B35]">Add task</button>
+                    </form>
+                  </div>
                 </li>
               ))}
             </ul>
