@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { createDraftFromSubmission } from "../actions";
-import { useSearchParams } from "next/navigation";
 
 type Category = { id: string; name: string };
 type Submission = {
@@ -10,9 +9,8 @@ type Submission = {
 };
 
 export default function PrepareCatalogPage({ submissions, courseCategories, opportunityCategories }: {
-  submissions: Submission[]; courseCategories: Category[]; opportunityCategories: Category[];
+  submissions: Submission[]; courseCategories: Category[]; opportunityCategories: Category[]; message?: string;
 }) {
-  const params = useSearchParams();
   return <main className="min-h-screen bg-[#f5f7fc]">
     <header className="border-b border-slate-200 bg-white"><nav className="container-shell flex h-20 items-center justify-between">
       <Link href="/" className="text-lg font-black tracking-[.18em] text-[#101B35]">ASPIRE</Link>
@@ -21,8 +19,8 @@ export default function PrepareCatalogPage({ submissions, courseCategories, oppo
     <section className="container-shell py-12">
       <p className="eyebrow">CATALOG WORKFLOW</p><h1 className="mt-3 font-display text-4xl text-[#101B35]">Prepare approved submissions</h1>
       <p className="mt-3 max-w-3xl text-slate-600">Turn an approved suggestion into an unpublished draft. Enter only details confirmed from the official source. Every new record starts unverified and unpublished.</p>
-      {params.get("created") && <p role="status" className="mt-6 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">Draft created. It still requires source verification and a separate publishing action.</p>}
-      {params.get("error") && <p role="alert" className="mt-6 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">Could not create the draft. Check the submitted details and database setup.</p>}
+      {message === "created" && <p role="status" className="mt-6 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">Draft created. It still requires source verification and a separate publishing action.</p>}
+      {message && message !== "created" && <p role="alert" className="mt-6 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">Could not create the draft. Check the submitted details and database setup.</p>}
       <div className="mt-8 space-y-5">
         {submissions.map((item) => {
           const done = !!item.submission_data.catalog_record_id;
