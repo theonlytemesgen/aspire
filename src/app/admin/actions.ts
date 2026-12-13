@@ -150,9 +150,8 @@ export async function updateCatalogItem(formData: FormData) {
   } else {
     const countries = parseList(formData.get("eligibleCountries"));
     const nationalities = parseList(formData.get("eligibleNationalities"));
-    const educationLevels = [...new Set(formData.getAll("educationLevels")
-      .filter((value): value is string => typeof value === "string")
-      .map(value => value.trim()).filter(Boolean))];
+    const selectedEducationLevels = formData.getAll("educationLevels").filter((value): value is string => typeof value === "string").map(value => value.trim()).filter(Boolean);
+    const educationLevels = selectedEducationLevels.length ? [...new Set(selectedEducationLevels)] : parseList(formData.get("educationLevelsText"));
     const requiredDocuments = parseList(formData.get("requiredDocuments"));
     const academicRequirements = String(formData.get("academicRequirements") ?? "").trim();
     const fundingDetails = String(formData.get("fundingDetails") ?? "").trim();
