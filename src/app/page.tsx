@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const categories = [
   ["01", "Artificial Intelligence", "Machine learning, data science and intelligent systems"],
   ["02", "Computer Science", "Programming, algorithms and software engineering"],
@@ -18,13 +20,13 @@ export default function Home() {
     <main className="min-h-screen overflow-hidden bg-white text-[#101827]">
       <header className="relative z-10 border-b border-slate-100 bg-white/90">
         <nav className="container-shell flex h-[78px] items-center justify-between" aria-label="Main navigation">
-          <a href="/" className="flex items-center gap-3" aria-label="ASPIRE home">
+          <Link href="/" className="flex items-center gap-3" aria-label="ASPIRE home">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#101B35] text-sm font-black tracking-tight text-white">A.</span>
             <span>
               <span className="block text-[17px] font-extrabold tracking-[0.18em] text-[#101B35]">ASPIRE</span>
               <span className="block text-[9px] font-semibold tracking-[0.2em] text-slate-500">LEARN. DISCOVER. ACHIEVE.</span>
             </span>
-          </a>
+          </Link>
           <div className="hidden items-center gap-8 text-[13px] font-semibold text-slate-600 md:flex">
             <a className="transition hover:text-[#3867F5]" href="#courses">Explore courses</a>
             <a className="transition hover:text-[#3867F5]" href="#opportunities">Opportunities</a>
