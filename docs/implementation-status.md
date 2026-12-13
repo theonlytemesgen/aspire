@@ -8,10 +8,12 @@ Last updated: 2026-12-13
 - Initial PostgreSQL schema migration authored with RLS policies, role helpers, indexes and audit triggers.
 - Supabase SSR browser/server clients and session-refresh middleware authored.
 - Google OAuth sign-in action and callback route authored.
+- Protected student dashboard connected to saved courses, saved opportunities, application records and unread notifications.
+- Course and opportunity catalog pages query only verified/published database records; signed-in students can save listings and track applications.
+- Explainable eligibility evaluator with unit tests for match, mismatch, missing data and optional criteria.
 - Protected student dashboard shell with sign-out action authored.
 - Server-side editor/admin role guard and restricted admin workspace shell authored.
-- GitHub Actions CI workflow runs unit tests, lint, type-check and production build; one earlier full run passed before the latest catalog changes. Newer runs are being checked.
-- CI now reports dependency advisories for review.
+- GitHub Actions CI workflow runs unit tests, lint, type-check, dependency audit reporting and production build. Full validation has passed on the catalog and dashboard implementation; the latest dependency override run is pending.
 - Environment variable template and setup documentation committed.
 
 ## External setup still required
@@ -19,11 +21,11 @@ Last updated: 2026-12-13
 - Google OAuth provider configuration in Supabase and Google Cloud.
 - Vercel project creation and environment-variable configuration.
 - Applying and validating migrations against a dedicated ASPIRE database.
-- Dependency installation, lockfile generation, lint, typecheck, build and runtime verification.
+- A committed npm lockfile and production runtime verification.
 
 ## Important implementation boundaries
 - No sample scholarships or courses are presented as real listings.
 - OAuth cannot complete until Supabase and Google provider credentials are configured.
 - Do not expose the Supabase service-role key in browser code or commit secrets.
-- Dashboard cards are currently a shell, not connected catalog/application features.
+- Catalog pages and student saved-item/application views are connected to the database schema, but cannot be exercised until the dedicated Supabase project is provisioned and migration applied.
 - Database policies and triggers require review and execution tests before production use.
