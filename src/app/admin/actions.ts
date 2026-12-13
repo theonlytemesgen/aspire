@@ -227,78 +227,71 @@ export async function createDraftFromSubmission(formData: FormData) {
       (catalogType !== "course" && catalogType !== "opportunity") ||
       typeof title !== "string" || title.trim().length < 4 || title.trim().length > 160 ||
       typeof description !== "string" || description.trim().length < 20 || description.trim().length > 5000 ||
-      typeof destinationUrl !== "string" || !/^https?:\/\//i.test(destinationUrl.trim())) {
+      typeof providerName !== "string" || providerName.trim().length < 2 || providerName.trim().length > 160 ||
+      typeof destinationUrl !== "string" || !isHttpUrl(destinationUrl.trim())) {
     redirect("/admin/prepare?error=invalid");
   }
-  const { supabase, user } = await requireEditor();
-  const { data: submission, error: submissionError } = await supabase.from("content_submissions")
-    .select("id,content_type,title,source_url,submission_data,review_status,catalog_record_id")
-    .eq("id", submissionId).maybeSingle();
-  if (submissionError || !submission || submission.review_status !== "approved" ||
-      submission.content_type !== catalogType) redirect("/admin/prepare?error=not-approved");
-  if (submission.catalog_record_id) redirect("/admin/prepare?error=already-created");
-  const slug = slugify(title.trim()) + "-" + submission.id.slice(0, 8);
-  let recordId: string | null = null;
+
+  const { supabase } = await requireEditor();
+  let details: Record<string, unknown> = {};
   if (catalogType === "course") {
-    if (typeof providerName !== "string" || providerName.trim().length < 2 || providerName.trim().length > 160) redirect("/admin/prepare?error=provider");
-    const { data: provider, error: providerError } = await supabase.from("course_providers")
-      .upsert({ name: providerName.trim() }, { onConflict: "name" }).select("id").single();
-    if (providerError || !provider) redirect("/admin/prepare?error=provider");
     const price = String(formData.get("priceClassification") ?? "");
-    if (!["free","free_to_audit","paid","freemium"].includes(String(price))) redirect("/admin/prepare?error=invalid");
-    const { data: course, error } = await supabase.from("courses").insert({
-      provider_id: provider.id, category_id: categoryId, title: title.trim(), slug,
-      description: description.trim(), price_classification: price,
-      course_url: destinationUrl.trim(), source_url: submission.source_url,
-      created_by: user.id, verification_status: "unverified", publication_status: "draft",
-    }).select("id").single();
-    if (error || !course) redirect("/admin/prepare?error=create");
-    recordId = course.id;
+    if (!["free", "free_to_audit", "paid", "freemium"].includes(price)) redirect("/admin/prepare?error=invalid");
+    details = { priceClassification: price };
   } else {
-    const organization = typeof providerName === "string" ? providerName.trim() : "";
-    if (organization.length < 2 || organization.length > 160) redirect("/admin/prepare?error=organization");
     const openAt = optionalDate(formData.get("applicationOpenAt"));
     const deadline = optionalDate(formData.get("deadlineAt"));
-    if (openAt === undefined || deadline === undefined || (openAt && deadline && openAt > deadline)) redirect("/admin/prepare?error=dates");
-    const minAgeRaw = formData.get("minAge");
-    const maxAgeRaw = formData.get("maxAge");
-    const minAge = typeof minAgeRaw === "string" && minAgeRaw ? Number(minAgeRaw) : null;
-    const maxAge = typeof maxAgeRaw === "string" && maxAgeRaw ? Number(maxAgeRaw) : null;
-    if ((minAge !== null && (!Number.isInteger(minAge) || minAge < 13 || minAge > 100)) ||
-        (maxAge !== null && (!Number.isInteger(maxAge) || maxAge < 13 || maxAge > 100)) ||
-        (minAge !== null && maxAge !== null && minAge > maxAge)) redirect("/admin/prepare?error=ages");
+    const minAgeRaw = String(formData.get("minAge") ?? "").trim();
+    const maxAgeRaw = String(formData.get("maxAge") ?? "").trim();
+    const minAge = minAgeRaw ? Number(minAgeRaw) : null;
+    const maxAge = maxAgeRaw ? Number(maxAgeRaw) : null;
     const funding = String(formData.get("fundingType") ?? "");
-    const countries = parseList(formData.get("eligibleCountries"));
-    const nationalities = parseList(formData.get("eligibleNationalities"));
-    const educationLevels = [...new Set(formData.getAll("educationLevels").filter((value): value is string => typeof value === "string").map(value => value.trim()).filter(Boolean))];
-    const requiredDocuments = parseList(formData.get("requiredDocuments"));
+    const educationLevels = [...new Set(formData.getAll("educationLevels")
+      .filter((value): value is string => typeof value === "string")
+      .map(value => value.trim()).filter(Boolean))];
     const academicRequirements = String(formData.get("academicRequirements") ?? "").trim();
     const fundingDetails = String(formData.get("fundingDetails") ?? "").trim();
-    const allowedEducation = ["secondary","undergraduate","graduate","postgraduate","other"];
-    if (educationLevels.some(level => !allowedEducation.includes(level)) ||
-        academicRequirements.length > 1500 || fundingDetails.length > 1500) redirect("/admin/prepare?error=eligibility");
-    if (!["fully_funded","partially_funded","stipend","unfunded","unspecified"].includes(String(funding))) redirect("/admin/prepare?error=invalid");
-    const { data: opportunity, error } = await supabase.from("opportunities").insert({
-      category_id: categoryId, title: title.trim(), slug, organization,
-      description: description.trim(), eligible_countries: countries, eligible_nationalities: nationalities,
-      education_levels: educationLevels, academic_requirements: academicRequirements || null,
-      required_documents: requiredDocuments, funding_details: fundingDetails || null,
-      min_age: minAge, max_age: maxAge, funding_type: funding,
-      application_open_at: openAt, deadline_at: deadline,
-      application_url: destinationUrl.trim(), source_url: submission.source_url,
-      created_by: user.id, verification_status: "unverified",
-      opportunity_status: "unverified", publication_status: "draft",
-    }).select("id").single();
-    if (error || !opportunity) redirect("/admin/prepare?error=create");
-    recordId = opportunity.id;
+    if (openAt === undefined || deadline === undefined ||
+        (openAt && deadline && openAt > deadline) ||
+        (minAge !== null && (!Number.isInteger(minAge) || minAge < 13 || minAge > 100)) ||
+        (maxAge !== null && (!Number.isInteger(maxAge) || maxAge < 13 || maxAge > 100)) ||
+        (minAge !== null && maxAge !== null && minAge > maxAge) ||
+        !["fully_funded", "partially_funded", "stipend", "unfunded", "unspecified"].includes(funding) ||
+        educationLevels.some(level => !["secondary", "undergraduate", "graduate", "postgraduate", "other"].includes(level)) ||
+        academicRequirements.length > 1500 || fundingDetails.length > 1500) {
+      redirect("/admin/prepare?error=eligibility");
+    }
+    details = {
+      minAge, maxAge, fundingType: funding,
+      applicationOpenAt: openAt, deadlineAt: deadline,
+      eligibleCountries: parseList(formData.get("eligibleCountries")),
+      eligibleNationalities: parseList(formData.get("eligibleNationalities")),
+      educationLevels,
+      requiredDocuments: parseList(formData.get("requiredDocuments")),
+      academicRequirements, fundingDetails,
+    };
   }
-  const { data: linkedSubmission, error: updateError } = await supabase.from("content_submissions").update({
-    catalog_record_id: recordId, catalog_record_type: catalogType,
-  }).eq("id", submission.id).eq("review_status", "approved").is("catalog_record_id", null).select("id").maybeSingle();
-  if (updateError || !linkedSubmission) {
-    if (recordId) await supabase.from(catalogType === "course" ? "courses" : "opportunities").delete().eq("id", recordId);
-    redirect("/admin/prepare?error=link");
+
+  const { error } = await supabase.rpc("create_catalog_draft_from_submission", {
+    p_submission_id: submissionId,
+    p_catalog_type: catalogType,
+    p_category_id: categoryId,
+    p_title: title.trim(),
+    p_description: description.trim(),
+    p_destination_url: destinationUrl.trim(),
+    p_provider_name: providerName.trim(),
+    p_details: details,
+  });
+  if (error) {
+    const message = error.message.toLowerCase();
+    if (message.includes("already_converted") || message.includes("23505")) {
+      redirect("/admin/prepare?error=already-created");
+    }
+    if (message.includes("not_authorized") || message.includes("42501")) redirect("/dashboard");
+    redirect("/admin/prepare?error=create");
   }
-  revalidatePath("/admin"); revalidatePath("/admin/prepare");
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/prepare");
   redirect("/admin/prepare?created=1");
 }
