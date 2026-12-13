@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { saveCourse } from "./actions";
 
-type PageProps = { searchParams: Promise<{ q?: string }> };
+type PageProps = { searchParams: Promise<{ q?: string; saved?: string; save?: string }> };
 
 export default async function CoursesPage({ searchParams }: PageProps) {
   const { q = "", saved, save } = await searchParams;
