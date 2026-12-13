@@ -11,7 +11,7 @@ export default async function AdminPage({ searchParams }: Props) {
   const [submissionsResult, coursesResult, opportunitiesResult] = await Promise.all([
     supabase.from("content_submissions").select("id,title,content_type,source_url,submission_data,created_at").eq("review_status", "pending").order("created_at", { ascending: true }).limit(30),
     supabase.from("courses").select("id,title,source_url,verification_status,publication_status").neq("publication_status", "archived").order("created_at", { ascending: false }).limit(30),
-    supabase.from("opportunities").select("id,title,source_url,verification_status,publication_status").neq("publication_status", "archived").order("created_at", { ascending: false }).limit(30),
+    supabase.from("opportunities").select("id,title,source_url,verification_status,publication_status,opportunity_status").neq("publication_status", "archived").order("created_at", { ascending: false }).limit(30),
   ]);
   const submissions = (submissionsResult.data ?? []) as Submission[];
   const courses = (coursesResult.data ?? []) as CatalogItem[];
