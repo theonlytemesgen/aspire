@@ -128,7 +128,7 @@ export async function createDraftFromSubmission(formData: FormData) {
       (catalogType !== "course" && catalogType !== "opportunity") ||
       typeof title !== "string" || title.trim().length < 4 || title.trim().length > 160 ||
       typeof description !== "string" || description.trim().length < 20 || description.trim().length > 5000 ||
-      typeof destinationUrl !== "string" || !/^https?:\\/\\//i.test(destinationUrl.trim())) {
+      typeof destinationUrl !== "string" || !/^https?:\/\//i.test(destinationUrl.trim())) {
     redirect("/admin/prepare?error=invalid");
   }
   const { supabase, user } = await requireEditor();
