@@ -1,19 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-export function middleware(request: NextRequest) {
-  const pathname = request.nextUrl.pathname;
-  const isProtected = pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
+export async function middleware(request: NextRequest) {
+  const baseUrl = process.env.NEON_AUTH_BASE_URL;
+  const cookieSecret = process.env.NEON_AUTH_COOKIE_SECRET;
 
-  // The server pages and API handlers enforce sessions. Until the Neon Auth
-  // environment variables are installed in the deployment, fail closed.
-  if (isProtected) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("setup", "required");
-    return NextResponse.redirect(loginUrl);
+  if (!baseUrl || !cookieSecret) {
+    const setupUrl = request.nextUrl.clone();
+    setupUrl.pathname = "/login";
+    setupUrl.searchParams.set("setup", "required");
+    return NextResponse.redirect(setupUrl);
   }
 
-  return NextResponse.next();
+  try {
+    const { createNeonAuth } = await import("@neon/auth/next/server");
+    const auth = createNeonAuth({ baseUrl, cookies: { secret: cookieSecret } });
+    return auth.middleware({ loginUrl: "/login" })(request);
+  } catch {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.searchParams.set("error", "session");
+    return NextResponse.redirect(loginUrl);
+  }
 }
 
 export const config = {
