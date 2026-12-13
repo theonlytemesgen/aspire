@@ -35,11 +35,11 @@ Open http://localhost:3000.
 
 ## Environment variables
 
-See `.env.example`. Never commit real credentials. Supabase service-role credentials are server-only and must never use a `NEXT_PUBLIC_` prefix.
+See `.env.example`. Set `NEXT_PUBLIC_SITE_URL` to the deployed origin, then configure the Supabase URL and anon key. Never commit real credentials. Configure Google as an OAuth provider in Supabase and register the Supabase callback URL with Google Cloud. Supabase service-role credentials are server-only and must never use a `NEXT_PUBLIC_` prefix.
 
 ## Project status
 
-Phase 1 repository and initial Next.js application scaffolding have been committed. Dependency installation, lockfile generation, linting, type checking and production build verification remain pending because the current execution environment cannot reach the npm registry. Authentication, database-backed content, eligibility matching, administration, automated tests and production deployment are not yet complete.
+Repository and initial Next.js application scaffolding are committed. Supabase SSR client utilities, Google OAuth sign-in/callback scaffolding, session-refresh middleware, a protected student dashboard shell, and a GitHub Actions validation workflow are also committed. These are implementation foundations, not a live authentication system: a dedicated Supabase project and Google OAuth provider configuration are still required. The organization has reached its two-active-project free-tier limit, so ASPIRE's project has not yet been created. Dependency installation, lockfile generation, linting, type checking and production build verification remain pending because the current execution environment cannot reach the npm registry. Database-backed catalog features, eligibility matching, admin workflows, end-to-end tests and production deployment are not yet complete.
 
 ## Security principles
 
