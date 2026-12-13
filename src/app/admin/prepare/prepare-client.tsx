@@ -5,7 +5,7 @@ import { createDraftFromSubmission } from "../actions";
 type Category = { id: string; name: string };
 type Submission = {
   id: string; title: string; content_type: "course" | "opportunity";
-  source_url: string; submission_data: { description?: string; organization?: string; catalog_record_id?: string };
+  source_url: string; submission_data: { description?: string; organization?: string }; catalog_record_id: string | null;
 };
 
 export default function PrepareCatalogPage({ submissions, courseCategories, opportunityCategories }: {
@@ -23,7 +23,7 @@ export default function PrepareCatalogPage({ submissions, courseCategories, oppo
       {message && message !== "created" && <p role="alert" className="mt-6 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">Could not create the draft. Check the submitted details and database setup.</p>}
       <div className="mt-8 space-y-5">
         {submissions.map((item) => {
-          const done = !!item.submission_data.catalog_record_id;
+          const done = !!item.catalog_record_id;
           const cats = item.content_type === "course" ? courseCategories : opportunityCategories;
           return <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-6">
             <div className="flex flex-wrap items-center justify-between gap-3"><div><span className="text-xs font-bold uppercase text-[#3867F5]">{item.content_type}</span><h2 className="mt-1 text-xl font-bold text-[#101B35]">{item.title}</h2></div>
