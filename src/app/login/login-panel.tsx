@@ -13,6 +13,22 @@ export function LoginPanel() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
+  async function signInWithGoogle() {
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+      });
+      if (result.error) setMessage(result.error.message || "Google sign-in could not be started.");
+    } catch {
+      setMessage("Google sign-in is not configured yet. Please try again later.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -61,10 +77,10 @@ export function LoginPanel() {
         </button>
       </form>
       <div className="my-6 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200" />Google sign-in<span className="h-px flex-1 bg-slate-200" /></div>
-      <button type="button" disabled className="w-full cursor-not-allowed rounded-full border border-slate-200 px-5 py-3.5 text-sm font-semibold text-slate-400" title="Google OAuth credentials still need to be configured">
-        Continue with Google — setup pending
+      <button type="button" disabled={busy} onClick={signInWithGoogle} className="w-full rounded-full border border-slate-200 px-5 py-3.5 text-sm font-semibold text-[#101B35] transition hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
+        Continue with Google
       </button>
-      <p className="mt-3 text-center text-xs leading-5 text-slate-500">Google sign-in will be enabled after the production OAuth credentials are configured.</p>
+      <p className="mt-3 text-center text-xs leading-5 text-slate-500">Google sign-in is connected to ASPIRE. Production use requires ASPIRE’s own Google OAuth credentials.</p>
     </div>
   );
 }
