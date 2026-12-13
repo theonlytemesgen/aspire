@@ -33,3 +33,32 @@ export async function saveOpportunity(formData: FormData) {
   revalidatePath("/dashboard");
   redirect(destination + (destination.includes("?") ? "&" : "?") + (error ? "save=error" : "saved=1"));
 }
+
+
+export async function startApplication(formData: FormData) {
+  const opportunityId = formData.get("opportunityId");
+  const returnTo = formData.get("returnTo");
+  const destination = typeof returnTo === "string" &&
+    returnTo.startsWith("/opportunities") &&
+    !returnTo.startsWith("//") &&
+    !returnTo.includes("\\")
+    ? returnTo
+    : "/opportunities";
+
+  if (typeof opportunityId !== "string" || !UUID_PATTERN.test(opportunityId)) {
+    redirect(destination + (destination.includes("?") ? "&" : "?") + "application=error");
+  }
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login?next=" + encodeURIComponent(destination));
+
+  const { error } = await supabase.from("applications").upsert(
+    { user_id: user.id, opportunity_id: opportunityId, status: "interested" },
+    { onConflict: "user_id,opportunity_id", ignoreDuplicates: true },
+  );
+
+  revalidatePath("/opportunities");
+  revalidatePath("/dashboard");
+  redirect(destination + (destination.includes("?") ? "&" : "?") + (error ? "application=error" : "application=started"));
+}
