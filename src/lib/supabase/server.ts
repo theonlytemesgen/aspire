@@ -1,25 +1,29 @@
-import { createServerClient } from "@supabase/ssr";
+import { createClient as createNeonClient } from "@neon/neon-js/supabase";
 import { cookies } from "next/headers";
-import { getSupabasePublicEnv } from "./env";
 
 export async function createClient() {
   const cookieStore = await cookies();
-  const { url, anonKey } = getSupabasePublicEnv();
+  const authUrl = process.env.NEXT_PUBLIC_NEON_AUTH_URL;
+  const dataApiUrl =
+    process.env.NEON_DATA_API_URL ??
+    process.env.NEXT_PUBLIC_NEON_DATA_API_URL;
 
-  return createServerClient(url, anonKey, {
-    cookies: {
-      getAll() {
-        return cookieStore.getAll();
-      },
-      setAll(cookiesToSet) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
-          });
-        } catch {
-          // Server Components cannot write cookies. Middleware refreshes sessions.
-        }
+  if (!authUrl || !dataApiUrl) {
+    throw new Error("Neon Auth and Data API URLs must be configured.");
+  }
+
+  const cookieHeader = cookieStore
+    .getAll()
+    .map(({ name, value }) => `${name}=${value}`)
+    .join("; ");
+
+  return createNeonClient({
+    auth: {
+      url: authUrl,
+      fetchOptions: {
+        headers: { Cookie: cookieHeader },
       },
     },
+    dataApi: { url: dataApiUrl },
   });
 }
