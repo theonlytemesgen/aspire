@@ -18,6 +18,8 @@ Last updated: 2026-12-13
 - Admin catalog workflow for recording human source verification, publishing verified listings and setting opportunity lifecycle status.
 - Course and opportunity catalog pages query only verified/published database records; signed-in students can save listings and track applications.
 - Explainable eligibility evaluator with unit tests for match, mismatch, missing data and optional criteria.
+- Student profile settings for country of residence, education level and optional age; profile updates are scoped to the authenticated user.
+- Profile-based opportunity matching page that screens published/verified/open listings against explicit age, education and residence-country fields, excludes known conflicts, and flags missing or nationality-specific criteria for manual review. This is not an official eligibility determination.
 - Protected student dashboard with sign-out action authored.
 - Server-side editor/admin role guard and restricted admin workspace shell authored.
 - GitHub Actions CI workflow runs unit tests, lint, type-check, dependency audit reporting and production build. The latest code has not yet been confirmed by a completed green run.
