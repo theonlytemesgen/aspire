@@ -24,8 +24,7 @@ export async function submitContent(formData: FormData) {
     (contentType !== "course" && contentType !== "opportunity") ||
     typeof title !== "string" || title.trim().length < 4 || title.trim().length > 160 ||
     typeof sourceUrl !== "string" || !validHttpUrl(sourceUrl.trim()) ||
-    typeof description !== "string" || description.trim().length < 20 || description.trim().length > 3000 ||
-    (contentType === "opportunity" && (typeof organization !== "string" || organization.trim().length < 2 || organization.trim().length > 160))
+    typeof description !== "string" || description.trim().length < 20 || description.trim().length > 3000
   ) {
     redirect("/submit?error=invalid");
   }
@@ -36,7 +35,7 @@ export async function submitContent(formData: FormData) {
 
   const submissionData = contentType === "course"
     ? { description: description.trim() }
-    : { description: description.trim(), organization: (organization as string).trim() };
+    : { description: description.trim(), organization: typeof organization === "string" ? organization.trim().slice(0, 160) : "" };
 
   const { error } = await supabase.from("content_submissions").insert({
     submitted_by: user.id,
