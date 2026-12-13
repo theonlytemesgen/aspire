@@ -14,7 +14,7 @@ export function createClient() {
     }
 
     browserClient = createNeonClient({
-      auth: { url: authUrl },
+      auth: { url: authUrl, allowAnonymous: true },
       dataApi: { url: dataApiUrl },
     });
   }
