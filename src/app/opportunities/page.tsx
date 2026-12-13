@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { saveOpportunity } from "./actions";
 
-type PageProps = { searchParams: Promise<{ q?: string }> };
+type PageProps = { searchParams: Promise<{ q?: string; saved?: string; save?: string }> };
 
 function formatDeadline(value: string | null) {
   if (!value) return "Deadline not confirmed";
