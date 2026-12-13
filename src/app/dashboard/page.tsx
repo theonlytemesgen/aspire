@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SignOutButton } from "./sign-out-button";
-import { addChecklistTask, toggleChecklistTask, updateApplicationStatus } from "./actions";
+import { addChecklistTask, createApplicationReminder, toggleChecklistTask, updateApplicationStatus } from "./actions";
 
 type SavedCourse = { created_at: string; courses: { title: string; course_url: string } | null };
 type SavedOpportunity = { created_at: string; opportunities: { title: string; organization: string; application_url: string } | null };
@@ -16,7 +16,7 @@ export default async function DashboardPage({ searchParams }: Props) {
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/login");
 
-  const [coursesResult, opportunitiesResult, applicationsResult, notificationsResult] = await Promise.all([
+  const [coursesResult, opportunitiesResult, applicationsResult, notificationsResult, remindersResult] = await Promise.all([
     supabase.from("saved_courses")
       .select("created_at,courses(title,course_url)")
       .eq("user_id", user.id)
@@ -38,17 +38,25 @@ export default async function DashboardPage({ searchParams }: Props) {
       .is("read_at", null)
       .order("created_at", { ascending: false })
       .limit(5),
+    supabase.from("reminders")
+      .select("id,remind_at,applications(opportunities(title))")
+      .eq("user_id", user.id)
+      .eq("status", "pending")
+      .gte("remind_at", new Date().toISOString())
+      .order("remind_at", { ascending: true })
+      .limit(8),
   ]);
 
   const savedCourses = (coursesResult.data ?? []) as unknown as SavedCourse[];
   const savedOpportunities = (opportunitiesResult.data ?? []) as unknown as SavedOpportunity[];
   const applications = (applicationsResult.data ?? []) as unknown as StudentApplication[];
   const notifications = notificationsResult.data ?? [];
+  const reminders = remindersResult.data ?? [];
   const displayName = user.user_metadata?.full_name ??
     user.user_metadata?.name ??
     user.email?.split("@")[0] ??
     "Student";
-  const databaseReady = !coursesResult.error && !opportunitiesResult.error && !applicationsResult.error;
+  const databaseReady = !coursesResult.error && !opportunitiesResult.error && !applicationsResult.error && !remindersResult.error;
 
   return (
     <main className="min-h-screen bg-[#f5f7fc]">
@@ -151,12 +159,32 @@ export default async function DashboardPage({ searchParams }: Props) {
                         ))}
                       </ul>
                     ) : <p className="mt-2 text-xs text-slate-400">No checklist tasks yet.</p>}
+                    <form action={createApplicationReminder} className="mt-3 flex flex-wrap items-center gap-2">
+                      <input type="hidden" name="applicationId" value={item.id}/>
+                      <label htmlFor={"remind-"+item.id} className="text-xs font-semibold text-slate-500">Remind me</label>
+                      <input id={"remind-"+item.id} name="remindAt" type="datetime-local" required className="rounded-lg border border-slate-200 px-2 py-2 text-xs"/>
+                      <button className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-[#101B35]">Set reminder</button>
+                    </form>
                     <form action={addChecklistTask} className="mt-3 flex flex-wrap gap-2">
                       <input type="hidden" name="applicationId" value={item.id}/>
                       <input name="task" required minLength={2} maxLength={180} placeholder="Add a preparation task" className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-xs"/>
                       <button className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-[#101B35]">Add task</button>
                     </form>
                   </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
+          <h2 className="font-bold text-[#101B35]">Upcoming reminders</h2>
+          {reminders.length === 0 ? <p className="mt-4 text-sm text-slate-500">No upcoming reminders. Add one from an application above.</p> : (
+            <ul className="mt-4 divide-y divide-slate-100">
+              {reminders.map((reminder) => (
+                <li key={reminder.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <span className="text-sm font-semibold text-[#101B35]">{reminder.applications?.opportunities?.title ?? "Application reminder"}</span>
+                  <time dateTime={reminder.remind_at} className="text-xs text-slate-500">{new Date(reminder.remind_at).toLocaleString("en")}</time>
                 </li>
               ))}
             </ul>
