@@ -1,17 +1,16 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth/guards";
 import { updateStudentProfile } from "./actions";
 
 type Props = { searchParams: Promise<{ error?: string; updated?: string }> };
 
 export default async function ProfilePage({ searchParams }: Props) {
   const params = await searchParams;
+  const user = await requireUser();
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login?next=/profile");
   const { data: profile, error } = await supabase.from("profiles").select("full_name,country_of_residence,nationality,education_level,age_years,institution").eq("id", user.id).maybeSingle();
-  const value = profile ?? { full_name: user.user_metadata?.full_name ?? user.user_metadata?.name ?? "", country_of_residence: "Ethiopia", nationality: null, education_level: null, age_years: null, institution: null };
+  const value = profile ?? { full_name: user.name ?? "", country_of_residence: "Ethiopia", nationality: null, education_level: null, age_years: null, institution: null };
   return <main className="min-h-screen bg-[#f5f7fc]">
     <header className="border-b border-slate-200 bg-white"><nav className="container-shell flex h-20 items-center justify-between">
       <Link href="/" className="text-lg font-black tracking-[.18em] text-[#101B35]">ASPIRE</Link>
