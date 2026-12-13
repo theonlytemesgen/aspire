@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { saveCourse } from "./actions";
 
 type PageProps = { searchParams: Promise<{ q?: string }> };
 
 export default async function CoursesPage({ searchParams }: PageProps) {
-  const { q = "" } = await searchParams;
+  const { q = "", saved, save } = await searchParams;
   let courses: Array<{
     id: string; title: string; description: string; institution: string | null;
     difficulty: string; language: string; estimated_duration: string | null;
@@ -44,6 +45,8 @@ export default async function CoursesPage({ searchParams }: PageProps) {
           <input name="q" defaultValue={q} placeholder="Search course titles" className="min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm outline-none focus:border-[#3867F5] focus:ring-4 focus:ring-blue-100" />
           <button className="rounded-full bg-[#101B35] px-6 py-3 text-sm font-bold text-white" type="submit">Search</button>
         </form>
+        {saved && <p role="status" className="mt-6 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Course saved to your dashboard.</p>}
+        {save === "error" && <p role="alert" className="mt-6 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">The course could not be saved. Please sign in and try again.</p>}
         {!available ? (
           <div className="mt-10 rounded-2xl border border-amber-200 bg-amber-50 p-7 text-sm leading-6 text-amber-900">
             The course catalog is not connected yet. Verified listings will appear after the ASPIRE database is provisioned.
@@ -65,7 +68,7 @@ export default async function CoursesPage({ searchParams }: PageProps) {
                 {course.institution && <p className="mt-1 text-sm font-semibold text-slate-500">{course.institution}</p>}
                 <p className="mt-3 text-sm leading-6 text-slate-600">{course.description}</p>
                 <p className="mt-4 text-xs text-slate-500">{course.language} · {course.estimated_duration ?? "Duration not specified"} · Certificate: {course.certificate_availability.replace("_", " ")}</p>
-                <a href={course.course_url} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex text-sm font-bold text-[#3867F5] hover:underline">Visit course provider ↗</a>
+                <div className="mt-5 flex flex-wrap items-center gap-5"><a href={course.course_url} target="_blank" rel="noopener noreferrer" className="inline-flex text-sm font-bold text-[#3867F5] hover:underline">Visit course provider ↗</a><form action={saveCourse}><input type="hidden" name="courseId" value={course.id} /><input type="hidden" name="returnTo" value={q ? "/courses?q=" + encodeURIComponent(q) : "/courses"} /><button type="submit" className="text-sm font-bold text-[#101B35] hover:underline">Save course +</button></form></div>
               </article>
             ))}
           </div>
