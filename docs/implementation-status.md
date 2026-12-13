@@ -9,9 +9,13 @@ Last updated: 2026-12-13
 - Supabase SSR browser/server clients and session-refresh middleware authored.
 - Google OAuth sign-in action and callback route authored.
 - Protected student dashboard connected to saved courses, saved opportunities, application records and unread notifications.
+- Application tracker actions for changing application status, adding personal checklist tasks and marking tasks complete.
+- Authenticated student content-submission page with submission history and reviewer feedback.
+- Editor/admin review queue with approve, reject and request-changes decisions; contributor notifications are generated after review.
+- Admin catalog workflow for recording human source verification, publishing verified listings and setting opportunity lifecycle status.
 - Course and opportunity catalog pages query only verified/published database records; signed-in students can save listings and track applications.
 - Explainable eligibility evaluator with unit tests for match, mismatch, missing data and optional criteria.
-- Protected student dashboard shell with sign-out action authored.
+- Protected student dashboard with sign-out action authored.
 - Server-side editor/admin role guard and restricted admin workspace shell authored.
 - GitHub Actions CI workflow runs unit tests, lint, type-check, dependency audit reporting and production build. Full validation has passed on the catalog and dashboard implementation; the latest dependency override run is pending.
 - Environment variable template and setup documentation committed.
@@ -22,6 +26,7 @@ Last updated: 2026-12-13
 - Vercel project creation and environment-variable configuration.
 - Applying and validating migrations against a dedicated ASPIRE database.
 - A committed npm lockfile and production runtime verification.
+- End-to-end testing of submission, verification, publishing, checklist and notification workflows against the live Supabase project.
 
 ## Important implementation boundaries
 - No sample scholarships or courses are presented as real listings.
