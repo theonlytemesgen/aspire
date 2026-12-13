@@ -2,52 +2,57 @@
 
 **Learn. Discover. Achieve.**
 
-ASPIRE is an educational and opportunity discovery platform created by St. John AI Club. It is designed to help Ethiopian students—and eventually learners worldwide—discover high-quality courses, scholarships, research programs, internships, competitions and other opportunities.
+ASPIRE is an educational and opportunity discovery platform designed to help Ethiopian students discover high-quality courses, scholarships, research programs, internships, competitions and other learning opportunities.
 
-## Product direction
+## Product
 
-- Course discovery with clear pricing and certificate information.
-- Scholarship and opportunity discovery, prioritizing Ethiopian eligibility.
+- Public discovery of verified courses and opportunities.
 - Student accounts, saved resources and application tracking.
-- Eligibility explanations that distinguish confirmed, possible and unmet requirements.
-- A protected content administration and verification workflow.
+- Explainable eligibility matching that distinguishes confirmed, unmet and unknown requirements.
+- Student-submitted resources with editorial review.
+- Protected editor/admin workflows for verification and publishing.
 
 ## Technology
 
-- Next.js App Router
-- TypeScript
+- Next.js App Router, React and TypeScript
 - Tailwind CSS
-- Supabase (PostgreSQL, Auth and Row Level Security)
+- Neon PostgreSQL, Neon Auth and Neon Data API
 - Vercel
-- GitHub
+- GitHub Actions
 
-## Development
+## Local development
 
-Requirements: Node.js 20.9+ and npm.
+Requirements: Node.js 22 and npm.
 
 ```bash
-npm install
+npm ci
 cp .env.example .env.local
 npm run dev
 ```
 
 Open http://localhost:3000.
 
-## Environment variables
+## Environment
 
-See `.env.example`. Set `NEXT_PUBLIC_SITE_URL` to the deployed origin, then configure the Supabase URL and anon key. Never commit real credentials. Configure Google as an OAuth provider in Supabase and register the Supabase callback URL with Google Cloud. Supabase service-role credentials are server-only and must never use a `NEXT_PUBLIC_` prefix.
+Configure the variables listed in `.env.example` in your local environment and Vercel. The production app uses Neon Auth and Neon Data API; the database connection string is server-only. Never commit secrets or expose privileged database credentials through `NEXT_PUBLIC_*` variables.
 
-## Project status
+See:
+- [Neon setup](./docs/neon-setup.md)
+- [First administrator setup](./docs/first-admin.md)
+- [Production Google OAuth setup](./docs/google-oauth-production.md)
+- [Implementation status and remaining release gates](./docs/implementation-status.md)
 
-Repository and Next.js application foundations are committed. The codebase now includes Supabase SSR and Google OAuth scaffolding, protected student/admin routes, database-backed verified course and opportunity catalog pages, save and application-tracking actions, an explainable eligibility evaluator with unit tests, student profile settings and a profile-based opportunity matching page, authenticated community content submissions, editor review and verification/publishing workflows, structured opportunity eligibility and funding requirements, application status and personal checklist tools, and a GitHub Actions pipeline for tests, lint, type-check, dependency audit and production build. The newest workflow runs have not yet been confirmed successful. Authentication and database operations are not live yet: a dedicated Supabase project and Google OAuth provider configuration are still required. The organization has reached its two-active-project free-tier limit, so ASPIRE's project has not yet been created. A committed npm lockfile, full runtime/RLS testing, end-to-end testing of content review and application workflows, full content-editing forms, and production deployment remain outstanding.
+## Catalogue integrity
 
-## Security principles
+ASPIRE intentionally does not ship fake scholarships or sample courses as real recommendations. Only listings whose source, eligibility, deadlines and publication state have been checked by an authorized editor should be published. Empty catalogue states are expected until that review work is completed.
 
-- Row Level Security on exposed Supabase tables.
-- Server-side role checks for privileged operations.
-- No administrator permissions from user-editable metadata.
-- Validate inputs on the server.
-- Keep secrets out of source control and browser bundles.
+## Security
+
+- PostgreSQL Row Level Security on application tables.
+- Student-owned records scoped to the authenticated user.
+- Server-side role checks for editor and administrator operations.
+- Administrator role assignment is not exposed to public registration.
+- Secrets stay outside source control and browser bundles.
 
 ## License
 
