@@ -281,8 +281,8 @@ $$;
 
 revoke all on function public.has_role(text) from public;
 revoke all on function public.can_manage_content() from public;
-grant execute on function public.has_role(text) to authenticated;
-grant execute on function public.can_manage_content() to authenticated;
+grant execute on function public.has_role(text) to anon, authenticated;
+grant execute on function public.can_manage_content() to anon, authenticated;
 
 create or replace function public.handle_new_user()
 returns trigger
