@@ -7,7 +7,7 @@
 - Branch: `production`
 - Authentication: Neon Managed Better Auth
 - Data access: Neon Data API
-- Schema migrations: `neon/migrations/`
+- Schema migrations: `neon/migrations/202612130001_core_schema.sql`, `202612130002_rls_policies.sql`, `202612130003_submission_conversion.sql`, and `202612130004_staff_notifications.sql`
 
 The schema references `neon_auth."user"(id)`. Supabase-specific `auth.uid()`, roles and triggers are not used.
 
