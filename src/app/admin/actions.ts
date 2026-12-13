@@ -129,12 +129,12 @@ export async function createDraftFromSubmission(formData: FormData) {
   }
   const { supabase, user } = await requireEditor();
   const { data: submission, error: submissionError } = await supabase.from("content_submissions")
-    .select("id,content_type,title,source_url,submission_data,review_status")
+    .select("id,content_type,title,source_url,submission_data,review_status,catalog_record_id")
     .eq("id", submissionId).maybeSingle();
   if (submissionError || !submission || submission.review_status !== "approved" ||
       submission.content_type !== catalogType) redirect("/admin/prepare?error=not-approved");
   const data = (submission.submission_data ?? {}) as Record<string, unknown>;
-  if (typeof data.catalog_record_id === "string") redirect("/admin/prepare?error=already-created");
+  if (submission.catalog_record_id) redirect("/admin/prepare?error=already-created");
   const slug = slugify(title.trim()) + "-" + submission.id.slice(0, 8);
   let recordId: string | null = null;
   if (catalogType === "course") {
@@ -180,9 +180,9 @@ export async function createDraftFromSubmission(formData: FormData) {
     recordId = opportunity.id;
   }
   const { error: updateError } = await supabase.from("content_submissions").update({
-    submission_data: { ...data, catalog_record_id: recordId, catalog_record_type: catalogType },
-  }).eq("id", submission.id).eq("review_status", "approved");
-  if (updateError) {
+    catalog_record_id: recordId, catalog_record_type: catalogType,
+  }).eq("id", submission.id).eq("review_status", "approved").is("catalog_record_id", null).select("id").maybeSingle();
+  if (updateError || !data) {
     if (recordId) await supabase.from(catalogType === "course" ? "courses" : "opportunities").delete().eq("id", recordId);
     redirect("/admin/prepare?error=link");
   }
