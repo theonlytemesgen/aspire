@@ -53,8 +53,8 @@ export default function Home() {
               Everything you need to move closer to your ambitions. Explore free courses, discover scholarships and find opportunities from around the world.
             </p>
             <div className="mt-10 flex flex-wrap gap-3">
-              <a href="#courses" className="rounded-full bg-[#101B35] px-7 py-4 text-sm font-bold text-white transition hover:bg-[#20345f]">Explore learning <span aria-hidden="true">→</span></a>
-              <a href="#opportunities" className="rounded-full border border-slate-200 bg-white px-7 py-4 text-sm font-bold text-[#101B35] transition hover:border-blue-300 hover:bg-blue-50">Find opportunities</a>
+              <Link href="/courses" className="rounded-full bg-[#101B35] px-7 py-4 text-sm font-bold text-white transition hover:bg-[#20345f]">Explore learning <span aria-hidden="true">→</span></Link>
+              <Link href="/opportunities" className="rounded-full border border-slate-200 bg-white px-7 py-4 text-sm font-bold text-[#101B35] transition hover:border-blue-300 hover:bg-blue-50">Find opportunities</Link>
             </div>
             <p className="mt-8 text-xs font-medium text-slate-400">Created by St. John AI Club · Prioritizing Ethiopian students</p>
           </div>
@@ -121,7 +121,7 @@ export default function Home() {
             <p className="eyebrow">Beyond the classroom</p>
             <h2 className="mt-4 font-display text-4xl leading-tight tracking-tight text-[#101B35] md:text-5xl">Your next opportunity<br />could be one search away.</h2>
             <p className="mt-6 max-w-lg text-sm leading-7 text-slate-500">Explore scholarships, research programs, internships, competitions and more. Find opportunities that match your goals and circumstances.</p>
-            <a href="#about" className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#3867F5] px-6 py-4 text-sm font-bold text-white transition hover:bg-[#2855df]">Discover what is possible <span>→</span></a>
+            <Link href="/opportunities" className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#3867F5] px-6 py-4 text-sm font-bold text-white transition hover:bg-[#2855df]">Discover what is possible <span>→</span></Link>
           </div>
           <div className="rounded-[2rem] border border-slate-100 bg-[#F7F9FF] p-7 md:p-10">
             <p className="text-xs font-bold tracking-[.18em] text-slate-400">OPPORTUNITY, MADE CLEAR</p>
