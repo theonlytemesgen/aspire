@@ -15,7 +15,9 @@
     "react": "19.1.1",
     "react-dom": "19.1.1",
     "@neon/auth": "^0.8.2",
-    "@neondatabase/serverless": "^1.0.2"
+    "@neondatabase/serverless": "^1.0.2",
+    "@supabase/ssr": "^0.7.0",
+    "@supabase/supabase-js": "^2.57.0"
   },
   "devDependencies": {
     "@types/node": "22.18.6",
