@@ -142,7 +142,7 @@ export async function createDraftFromSubmission(formData: FormData) {
     const { data: provider, error: providerError } = await supabase.from("course_providers")
       .upsert({ name: providerName.trim() }, { onConflict: "name" }).select("id").single();
     if (providerError || !provider) redirect("/admin/prepare?error=provider");
-    const price = formData.get("priceClassification");
+    const price = String(formData.get("priceClassification") ?? "");
     if (!["free","free_to_audit","paid","freemium"].includes(String(price))) redirect("/admin/prepare?error=invalid");
     const { data: course, error } = await supabase.from("courses").insert({
       provider_id: provider.id, category_id: categoryId, title: title.trim(), slug,
@@ -165,7 +165,7 @@ export async function createDraftFromSubmission(formData: FormData) {
     if ((minAge !== null && (!Number.isInteger(minAge) || minAge < 13 || minAge > 100)) ||
         (maxAge !== null && (!Number.isInteger(maxAge) || maxAge < 13 || maxAge > 100)) ||
         (minAge !== null && maxAge !== null && minAge > maxAge)) redirect("/admin/prepare?error=ages");
-    const funding = formData.get("fundingType");
+    const funding = String(formData.get("fundingType") ?? "");
     if (!["fully_funded","partially_funded","stipend","unfunded","unspecified"].includes(String(funding))) redirect("/admin/prepare?error=invalid");
     const { data: opportunity, error } = await supabase.from("opportunities").insert({
       category_id: categoryId, title: title.trim(), slug, organization,
