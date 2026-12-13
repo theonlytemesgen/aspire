@@ -4,7 +4,7 @@ import { updateSession } from "@/lib/supabase/middleware";
 export async function middleware(request: NextRequest) {
   try {
     return await updateSession(request);
-  } catch (error) {
+  } catch {
     // Public pages remain available during initial setup; protected pages fail closed.
     const pathname = request.nextUrl.pathname;
     if (pathname.startsWith("/dashboard") || pathname.startsWith("/admin")) {
