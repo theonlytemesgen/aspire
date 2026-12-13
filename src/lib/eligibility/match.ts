@@ -113,7 +113,7 @@ export function evaluateEligibility(
 
   return {
     // An empty criteria set contains no evidence and must never produce a positive match.
-    status: reasons.length === 0 || mandatoryUnknown ? "needs_review" : mandatoryFailure ? "not_eligible" : "eligible",
+    status: reasons.length === 0 ? "needs_review" : mandatoryFailure ? "not_eligible" : mandatoryUnknown ? "needs_review" : "eligible",
     matched,
     failed,
     unknown,
