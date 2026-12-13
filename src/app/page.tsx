@@ -31,6 +31,7 @@ export default function Home() {
             <a className="transition hover:text-[#3867F5]" href="#courses">Explore courses</a>
             <a className="transition hover:text-[#3867F5]" href="#opportunities">Opportunities</a>
             <a className="transition hover:text-[#3867F5]" href="#about">About</a>
+            <Link className="transition hover:text-[#3867F5]" href="/submit">Contribute</Link>
           </div>
           <a href="#explore" className="rounded-full bg-[#3867F5] px-5 py-3 text-xs font-bold text-white shadow-lg shadow-blue-500/20 transition hover:-translate-y-0.5 hover:bg-[#2855df]">
             Start exploring <span aria-hidden="true">↗</span>
