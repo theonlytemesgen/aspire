@@ -1,43 +1,56 @@
-# ASPIRE implementation status
+# ASPIRE implementation and release status
 
-Last updated: 2026-12-13
+Last reviewed: 2026-12-13
 
-## Completed in repository
-- Private GitHub repository created.
-- Next.js App Router, TypeScript, Tailwind CSS and responsive public landing page scaffold.
-- Initial PostgreSQL schema migration authored with RLS policies, role helpers, indexes and audit triggers.
-- Supabase SSR browser/server clients and session-refresh middleware authored.
-- Google OAuth sign-in action and callback route authored.
-- Protected student dashboard connected to saved courses, saved opportunities, application records and unread notifications.
-- Application tracker actions for changing application status, adding personal checklist tasks and marking tasks complete.
-- Students can schedule in-app application reminders and view upcoming reminders on the dashboard. Reminder delivery/notification scheduling still needs a background worker or Supabase scheduled function.
-- Authenticated student content-submission page with submission history and reviewer feedback.
-- Editor/admin review queue with approve, reject and request-changes decisions; contributor notifications are generated after review.
-- Approved course/opportunity suggestions can be converted into structured catalog drafts by an editor. Opportunity drafts capture confirmed age, residence-country, nationality, education-level, academic, document, funding and date requirements. Category selection is backed by starter taxonomy rows; drafts remain unverified and unpublished. Dedicated nullable catalog-link columns plus a unique partial index and conditional update prevent two concurrent conversions from linking duplicate drafts to one submission.
-- Dedicated catalog-preparation route has a server-side editor/admin access check; course provider records are reused/created by unique provider name.
-- Admin catalog workflow for recording human source verification, publishing verified listings and setting opportunity lifecycle status.
-- Course and opportunity catalog pages query only verified/published database records; signed-in students can save listings and track applications.
-- Explainable eligibility evaluator with unit tests for match, mismatch, missing data and optional criteria.
-- Student profile settings for country of residence, education level and optional age; profile updates are scoped to the authenticated user.
-- Profile-based opportunity matching page that screens published/verified/open listings against explicit age, education and residence-country fields, excludes known conflicts, and flags missing or nationality-specific criteria for manual review. This is not an official eligibility determination.
-- Public opportunity cards display confirmed academic requirements, funding details and required application documents.
-- Protected student dashboard with sign-out action authored.
-- Server-side editor/admin role guard and restricted admin workspace shell authored.
-- GitHub Actions CI workflow runs unit tests, lint, type-check, dependency audit reporting and production build. The latest code has not yet been confirmed by a completed green run.
-- Environment variable template and setup documentation committed.
+## Implemented
 
-## External setup still required
-- A dedicated Supabase project. The Supabase organization currently has two active free projects, so creation was blocked by the plan limit. Existing AI Club and FraudX projects are not to be changed.
-- Google OAuth provider configuration in Supabase and Google Cloud.
-- Vercel project creation and environment-variable configuration.
-- Applying and validating migrations against a dedicated ASPIRE database.
-- A committed npm lockfile and production runtime verification.
-- End-to-end testing of submission, draft conversion, verification, publishing, checklist and notification workflows against the live Supabase project.
-- Review draft conversion rollback behavior under live database errors and concurrent requests.
+- Next.js App Router, TypeScript, React and Tailwind application.
+- Responsive public landing page and public course/opportunity discovery routes.
+- Neon PostgreSQL schema with 17 application tables.
+- Row Level Security enabled on all 17 application tables, with 31 policies checked on the production branch.
+- Neon Auth email/password integration through the app's same-origin auth route.
+- Google sign-in action connected in the login UI; production OAuth credentials are not yet configured.
+- Student account/profile initialization and student-role assignment on authenticated server requests.
+- Protected student dashboard, profile settings and server-side editor/admin role guards.
+- Student saved courses/opportunities, application tracker, checklist tasks, in-app reminders and notifications.
+- Community course/opportunity submissions, staff review decisions and reviewer feedback.
+- Approved-submission conversion to an unverified catalogue draft through a database function.
+- Editor/admin verification and publishing workflow; only verified and published courses, and verified/published/open opportunities, are shown publicly.
+- Eligibility matching with explicit unknown/needs-review handling and unit tests.
+- GitHub Actions pipeline for dependency audit, unit tests, lint, TypeScript checks and production build.
+- Production environment variables configured in Vercel without committing secrets.
+- Neon production branch provisioned, Data API enabled, Neon Auth configured, and production trusted origin set to the ASPIRE domain.
+- Node.js 22 selected for the Vercel project.
+- Production domain verified and assigned: https://aspire-ethiopia-students.vercel.app.
 
-## Important implementation boundaries
-- No sample scholarships or courses are presented as real listings.
-- OAuth cannot complete until Supabase and Google provider credentials are configured.
-- Do not expose the Supabase service-role key in browser code or commit secrets.
-- Catalog pages and student saved-item/application views are connected to the database schema, but cannot be exercised until the dedicated Supabase project is provisioned and migration applied.
-- Database policies and triggers require review and execution tests before production use.
+## Verified operational checks
+
+- Production database currently contains 17 application tables.
+- RLS is enabled on all 17 application tables.
+- 31 PostgreSQL policies are present.
+- The earlier commit `e51dfeef` passed CI: tests, lint, TypeScript, build and dependency audit.
+- Later commits added the Google sign-in action, removed an obsolete callback route and updated setup documentation. The newest CI run for the current branch is still in progress/queued and must finish green before release.
+
+## Release blockers
+
+1. **Production deployment:** The latest Vercel deployment remains an older failed deployment. Vercel previously rejected new deployment requests because the account hit its daily deployment API limit. The current source has not been deployed or smoke-tested.
+2. **Google OAuth:** Neon Auth currently reports a shared Google provider with no customer-specific client ID/secret. The ASPIRE owner must configure their own Google OAuth credentials using the exact callback URI shown in Neon Console. See [google-oauth-production.md](./google-oauth-production.md).
+3. **End-to-end verification:** Real signup, login, Google callback, sign-out, profile creation, student saves, application tracking, content submission, staff review and publish flows still need testing on the deployed application.
+4. **Initial administrator:** The owner must create their account and then assign the first admin role using the instructions in [first-admin.md](./first-admin.md).
+5. **Catalogue content:** Categories are seeded, but no real course or opportunity listings are currently seeded/published. Editors must research and verify each listing before publication. ASPIRE intentionally avoids fabricated listings.
+6. **Reminder delivery:** In-app reminders are stored and visible in the dashboard. Automated email/push delivery requires a scheduled worker/provider and is not implemented as a live delivery service.
+7. **Operational readiness:** Add monitoring/alerting, backups/restore checks, privacy/terms pages and a support contact before a broad public launch.
+
+## Owner actions required
+
+- Configure customer-owned Google OAuth credentials in Neon Auth.
+- Create the first account after deployment and grant it administrator role using the documented SQL.
+- Review and publish authentic catalogue listings with official source URLs, eligibility details, funding, deadlines and documents.
+- Test all critical user and staff workflows on the deployed production domain.
+
+## Security boundaries
+
+- Never expose `DATABASE_URL`, Neon privileged credentials or the auth cookie secret in browser code.
+- Never grant staff roles from user-editable profile metadata or public signup.
+- Do not publish an opportunity until source and current status have been checked.
+- Eligibility matching is guidance, not an official eligibility decision.
