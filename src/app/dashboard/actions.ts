@@ -70,3 +70,26 @@ export async function toggleChecklistTask(formData: FormData) {
   revalidatePath("/dashboard");
   redirect("/dashboard?updated=1");
 }
+
+
+export async function createApplicationReminder(formData: FormData) {
+  const applicationId = formData.get("applicationId");
+  const remindAtValue = formData.get("remindAt");
+  if (typeof applicationId !== "string" || !UUID_PATTERN.test(applicationId) ||
+      typeof remindAtValue !== "string" || !remindAtValue) redirect("/dashboard?error=reminder");
+  const remindAt = new Date(remindAtValue);
+  if (!Number.isFinite(remindAt.getTime()) || remindAt.getTime() <= Date.now()) {
+    redirect("/dashboard?error=reminder");
+  }
+  const { supabase, user } = await requireStudent();
+  const { data: application, error: lookupError } = await supabase.from("applications")
+    .select("id").eq("id", applicationId).eq("user_id", user.id).maybeSingle();
+  if (lookupError || !application) redirect("/dashboard?error=reminder");
+  const { error } = await supabase.from("reminders").insert({
+    user_id: user.id, application_id: applicationId,
+    remind_at: remindAt.toISOString(), channel: "in_app",
+  });
+  if (error) redirect("/dashboard?error=reminder");
+  revalidatePath("/dashboard");
+  redirect("/dashboard?updated=1");
+}
