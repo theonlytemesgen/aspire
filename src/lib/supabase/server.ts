@@ -20,6 +20,7 @@ export async function createClient() {
   return createNeonClient({
     auth: {
       url: authUrl,
+      allowAnonymous: true,
       fetchOptions: {
         headers: { Cookie: cookieHeader },
       },
