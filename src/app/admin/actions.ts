@@ -102,10 +102,14 @@ export async function updateOpportunityStatus(formData: FormData) {
 
 
 function slugify(value: string) {
-  return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+  return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120);
 }
-function parseList(value: FormDataEntryValue | null, maxItems = 30) {\n  if (typeof value !== "string") return [];\n  return [...new Set(value.split(/[\\n,]/).map(item => item.trim()).filter(Boolean))].slice(0, maxItems);\n}\nfunction optionalDate(value: FormDataEntryValue | null) {
+function parseList(value: FormDataEntryValue | null, maxItems = 30) {
+  if (typeof value !== "string") return [];
+  return [...new Set(value.split(/[\n,]/).map(item => item.trim()).filter(Boolean))].slice(0, maxItems);
+}
+function optionalDate(value: FormDataEntryValue | null) {
   if (typeof value !== "string" || !value.trim()) return null;
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
