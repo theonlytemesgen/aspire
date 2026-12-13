@@ -22,7 +22,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps) {
   try {
     const supabase = await createClient();
     let query = supabase.from("opportunities")
-      .select("id,title,organization,description,eligible_countries,education_levels,min_age,max_age,funding_type,funding_details,deadline_at,application_url")
+      .select("id,title,organization,description,eligible_countries,education_levels,min_age,max_age,funding_type,funding_details,academic_requirements,required_documents,deadline_at,application_url")
       .eq("publication_status", "published")
       .eq("verification_status", "verified")
       .eq("opportunity_status", "open")
@@ -82,7 +82,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps) {
                   <div className="col-span-2"><dt className="font-bold text-slate-500">Education</dt><dd className="mt-1 text-slate-700">{item.education_levels.join(", ") || "Not specified"}</dd></div>
                   <div className="col-span-2"><dt className="font-bold text-slate-500">Eligible countries</dt><dd className="mt-1 text-slate-700">{item.eligible_countries.join(", ") || "Check official requirements"}</dd></div>
                 </dl>
-                {item.funding_details && <p className="mt-4 text-sm text-slate-600">{item.funding_details}</p>}
+                {item.funding_details && <p className="mt-4 text-sm text-slate-600">{item.funding_details}</p>}\n                {item.academic_requirements && <p className="mt-3 text-sm text-slate-600"><strong>Academic requirements:</strong> {item.academic_requirements}</p>}\n                {item.required_documents.length > 0 && <div className="mt-3 text-sm text-slate-600"><strong>Required documents:</strong> {item.required_documents.join(", ")}</div>}
                 <div className="mt-5 flex flex-wrap items-center gap-5"><a href={item.application_url} target="_blank" rel="noopener noreferrer" className="inline-flex text-sm font-bold text-[#3867F5] hover:underline">Official application page ↗</a><div className="flex flex-wrap gap-4"><form action={saveOpportunity}><input type="hidden" name="opportunityId" value={item.id} /><input type="hidden" name="returnTo" value={q ? "/opportunities?q=" + encodeURIComponent(q) : "/opportunities"} /><button type="submit" className="text-sm font-bold text-[#101B35] hover:underline">Save opportunity +</button></form><form action={startApplication}><input type="hidden" name="opportunityId" value={item.id} /><input type="hidden" name="returnTo" value={q ? "/opportunities?q=" + encodeURIComponent(q) : "/opportunities"} /><button type="submit" className="text-sm font-bold text-[#3867F5] hover:underline">Track application →</button></form></div></div>
               </article>
             ))}
