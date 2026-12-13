@@ -8,7 +8,9 @@ Last updated: 2026-12-13
 - Initial PostgreSQL schema migration authored with RLS policies, role helpers, indexes and audit triggers.
 - Supabase SSR browser/server clients and session-refresh middleware authored.
 - Google OAuth sign-in action and callback route authored.
-- Protected dashboard route shell authored.
+- Protected student dashboard shell with sign-out action authored.
+- Server-side editor/admin role guard and restricted admin workspace shell authored.
+- GitHub Actions CI workflow committed; first validation run is queued.
 - Environment variable template and setup documentation committed.
 
 ## External setup still required
