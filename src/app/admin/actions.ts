@@ -133,7 +133,6 @@ export async function createDraftFromSubmission(formData: FormData) {
     .eq("id", submissionId).maybeSingle();
   if (submissionError || !submission || submission.review_status !== "approved" ||
       submission.content_type !== catalogType) redirect("/admin/prepare?error=not-approved");
-  const data = (submission.submission_data ?? {}) as Record<string, unknown>;
   if (submission.catalog_record_id) redirect("/admin/prepare?error=already-created");
   const slug = slugify(title.trim()) + "-" + submission.id.slice(0, 8);
   let recordId: string | null = null;
@@ -179,10 +178,10 @@ export async function createDraftFromSubmission(formData: FormData) {
     if (error || !opportunity) redirect("/admin/prepare?error=create");
     recordId = opportunity.id;
   }
-  const { error: updateError } = await supabase.from("content_submissions").update({
+  const { data: linkedSubmission, error: updateError } = await supabase.from("content_submissions").update({
     catalog_record_id: recordId, catalog_record_type: catalogType,
   }).eq("id", submission.id).eq("review_status", "approved").is("catalog_record_id", null).select("id").maybeSingle();
-  if (updateError || !data) {
+  if (updateError || !linkedSubmission) {
     if (recordId) await supabase.from(catalogType === "course" ? "courses" : "opportunities").delete().eq("id", recordId);
     redirect("/admin/prepare?error=link");
   }
