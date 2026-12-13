@@ -69,3 +69,24 @@ test("does not disqualify a profile for an optional criterion failure", () => {
   assert.equal(result.status, "eligible");
   assert.equal(result.failed, 1);
 });
+
+test("does not label an opportunity eligible when no criteria are supplied", () => {
+  const result = evaluateEligibility({}, []);
+
+  assert.equal(result.status, "needs_review");
+  assert.equal(result.matched, 0);
+  assert.equal(result.failed, 0);
+  assert.equal(result.unknown, 0);
+  assert.deepEqual(result.reasons, []);
+});
+
+test("treats whitespace-only profile values as missing information", () => {
+  const result = evaluateEligibility({
+    country_of_residence: "   ",
+    education_level: "secondary",
+  }, criteria);
+
+  assert.equal(result.status, "needs_review");
+  assert.equal(result.unknown, 1);
+  assert.equal(result.matched, 1);
+});
