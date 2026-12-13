@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { evaluateEligibility, type EligibilityCriterion } from "@/lib/eligibility/match";
 
 type Opportunity = {
   id: string; title: string; organization: string; description: string;
@@ -10,27 +11,62 @@ type Opportunity = {
 };
 
 function assess(item: Opportunity, profile: { country_of_residence: string | null; nationality: string | null; education_level: string | null; age_years: number | null }) {
-  const checks: string[] = [];
-  const unknown: string[] = [];
-  const country = (profile.country_of_residence ?? "").trim().toLowerCase();
-  if (item.eligible_countries.length) {
-    if (!country) unknown.push("country of residence not in profile");
-    else if (!item.eligible_countries.some(value => value.toLowerCase() === country)) checks.push("country of residence is not in the listed eligible countries");
-  } else unknown.push("country eligibility not specified");
-  if (item.eligible_nationalities.length) {
-    const nationality = (profile.nationality ?? "").trim().toLowerCase();
-    if (!nationality) unknown.push("nationality not in profile; check the provider\u2019s nationality rules");
-    else if (!item.eligible_nationalities.some(value => value.trim().toLowerCase() === nationality)) checks.push("nationality does not match the listed eligible nationalities");
-  } else unknown.push("nationality requirements not specified");
-  if (item.education_levels.length) {
-    if (!profile.education_level) unknown.push("education level not in profile");
-    else if (!item.education_levels.includes(profile.education_level)) checks.push("education level does not match the listed requirement");
-  } else unknown.push("education requirement not specified");
-  if (item.min_age !== null || item.max_age !== null) {
-    if (profile.age_years === null) unknown.push("age not in profile");
-    else if ((item.min_age !== null && profile.age_years < item.min_age) || (item.max_age !== null && profile.age_years > item.max_age)) checks.push("age is outside the listed range");
-  } else unknown.push("age requirement not specified");
-  return { status: checks.length ? "not-matched" : unknown.length ? "check" : "matched", checks, unknown };
+  const criteria: EligibilityCriterion[] = [
+    {
+      criterion_key: "country_of_residence",
+      operator: item.eligible_countries.length ? "in" : "unknown",
+      expected_value: item.eligible_countries.length ? item.eligible_countries : null,
+      is_mandatory: true,
+      explanation: item.eligible_countries.length
+        ? "Country of residence is not in the listed eligible countries."
+        : "Country eligibility is not specified.",
+    },
+    {
+      criterion_key: "nationality",
+      operator: item.eligible_nationalities.length ? "in" : "unknown",
+      expected_value: item.eligible_nationalities.length ? item.eligible_nationalities : null,
+      is_mandatory: true,
+      explanation: item.eligible_nationalities.length
+        ? "Nationality does not match the listed eligible nationalities."
+        : "Nationality requirements are not specified; confirm with the provider.",
+    },
+    {
+      criterion_key: "education_level",
+      operator: item.education_levels.length ? "in" : "unknown",
+      expected_value: item.education_levels.length ? item.education_levels : null,
+      is_mandatory: true,
+      explanation: item.education_levels.length
+        ? "Education level does not match the listed requirements."
+        : "Education requirements are not specified.",
+    },
+    ...(item.min_age !== null ? [{
+      criterion_key: "age_years",
+      operator: "gte" as const,
+      expected_value: item.min_age,
+      is_mandatory: true,
+      explanation: "Age is below the listed minimum.",
+    }] : []),
+    ...(item.max_age !== null ? [{
+      criterion_key: "age_years",
+      operator: "lte" as const,
+      expected_value: item.max_age,
+      is_mandatory: true,
+      explanation: "Age is above the listed maximum.",
+    }] : []),
+    ...(item.min_age === null && item.max_age === null ? [{
+      criterion_key: "age_years",
+      operator: "unknown" as const,
+      expected_value: null,
+      is_mandatory: true,
+      explanation: "Age requirement is not specified.",
+    }] : []),
+  ];
+  const result = evaluateEligibility(profile, criteria);
+  return {
+    status: result.status === "eligible" ? "matched" : result.status === "not_eligible" ? "not-matched" : "check",
+    checks: result.reasons.filter(reason => reason.status === "failed").map(reason => reason.explanation),
+    unknown: result.reasons.filter(reason => reason.status === "unknown").map(reason => reason.explanation),
+  };
 }
 
 export default async function MatchesPage() {
