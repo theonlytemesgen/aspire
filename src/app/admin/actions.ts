@@ -165,10 +165,21 @@ export async function createDraftFromSubmission(formData: FormData) {
         (maxAge !== null && (!Number.isInteger(maxAge) || maxAge < 13 || maxAge > 100)) ||
         (minAge !== null && maxAge !== null && minAge > maxAge)) redirect("/admin/prepare?error=ages");
     const funding = String(formData.get("fundingType") ?? "");
+    const countries = parseList(formData.get("eligibleCountries"));
+    const nationalities = parseList(formData.get("eligibleNationalities"));
+    const educationLevels = [...new Set(formData.getAll("educationLevels").filter((value): value is string => typeof value === "string").map(value => value.trim()).filter(Boolean))];
+    const requiredDocuments = parseList(formData.get("requiredDocuments"));
+    const academicRequirements = String(formData.get("academicRequirements") ?? "").trim();
+    const fundingDetails = String(formData.get("fundingDetails") ?? "").trim();
+    const allowedEducation = ["secondary","undergraduate","graduate","postgraduate","other"];
+    if (educationLevels.some(level => !allowedEducation.includes(level)) ||
+        academicRequirements.length > 1500 || fundingDetails.length > 1500) redirect("/admin/prepare?error=eligibility");
     if (!["fully_funded","partially_funded","stipend","unfunded","unspecified"].includes(String(funding))) redirect("/admin/prepare?error=invalid");
     const { data: opportunity, error } = await supabase.from("opportunities").insert({
       category_id: categoryId, title: title.trim(), slug, organization,
-      description: description.trim(), eligible_countries: [],
+      description: description.trim(), eligible_countries: countries, eligible_nationalities: nationalities,
+      education_levels: educationLevels, academic_requirements: academicRequirements || null,
+      required_documents: requiredDocuments, funding_details: fundingDetails || null,
       min_age: minAge, max_age: maxAge, funding_type: funding,
       application_open_at: openAt, deadline_at: deadline,
       application_url: destinationUrl.trim(), source_url: submission.source_url,
