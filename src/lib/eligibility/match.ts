@@ -108,7 +108,8 @@ export function evaluateEligibility(
   const mandatoryUnknown = reasons.some((reason) => reason.mandatory && reason.status === "unknown");
 
   return {
-    status: mandatoryFailure ? "not_eligible" : mandatoryUnknown ? "needs_review" : "eligible",
+    // An empty criteria set contains no evidence and must never produce a positive match.
+    status: reasons.length === 0 || mandatoryUnknown ? "needs_review" : mandatoryFailure ? "not_eligible" : "eligible",
     matched,
     failed,
     unknown,
