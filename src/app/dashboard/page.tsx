@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { SignOutButton } from "./sign-out-button";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
-
   if (error || !user) redirect("/login");
 
   const displayName = user.user_metadata?.full_name ??
@@ -18,7 +18,10 @@ export default async function DashboardPage() {
       <header className="border-b border-slate-200 bg-white">
         <nav className="container-shell flex h-20 items-center justify-between">
           <Link href="/" className="text-lg font-black tracking-[.18em] text-[#101B35]">ASPIRE</Link>
-          <span className="text-sm font-medium text-slate-500">Student workspace</span>
+          <div className="flex items-center gap-4">
+            <span className="hidden text-sm font-medium text-slate-500 sm:inline">Student workspace</span>
+            <SignOutButton />
+          </div>
         </nav>
       </header>
       <section className="container-shell py-14">
