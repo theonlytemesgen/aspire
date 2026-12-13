@@ -33,8 +33,12 @@ function normalize(value: unknown): unknown {
   return typeof value === "string" ? value.trim().toLocaleLowerCase() : value;
 }
 
+function isMissing(value: unknown): boolean {
+  return value === null || value === undefined || (typeof value === "string" && value.trim() === "");
+}
+
 function evaluate(actual: unknown, operator: EligibilityOperator, expected: unknown): "matched" | "failed" | "unknown" {
-  if (actual === null || actual === undefined || actual === "" || expected === null || expected === undefined) {
+  if (isMissing(actual) || isMissing(expected)) {
     return "unknown";
   }
 
