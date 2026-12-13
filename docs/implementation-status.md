@@ -10,7 +10,8 @@ Last updated: 2026-12-13
 - Google OAuth sign-in action and callback route authored.
 - Protected student dashboard shell with sign-out action authored.
 - Server-side editor/admin role guard and restricted admin workspace shell authored.
-- GitHub Actions CI workflow committed; first validation run is queued.
+- GitHub Actions CI workflow runs unit tests, lint, type-check and production build; one earlier full run passed before the latest catalog changes. Newer runs are being checked.
+- CI now reports dependency advisories for review.
 - Environment variable template and setup documentation committed.
 
 ## External setup still required
