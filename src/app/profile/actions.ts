@@ -21,14 +21,14 @@ export async function updateStudentProfile(formData: FormData) {
       institution.length > 160 || (age !== null && (!Number.isInteger(age) || age < 13 || age > 100))) {
     redirect("/profile?error=invalid");
   }
-  const { error } = await supabase.from("profiles").upsert({
+  const { error } = await supabase.from("profiles").update({
     id: user.id,
     full_name: fullName || null,
     country_of_residence: country,
     education_level: education || null,
     institution: institution || null,
     age_years: age,
-  }, { onConflict: "id" });
+  }).eq("id", user.id);
   if (error) redirect("/profile?error=save");
   revalidatePath("/profile");
   revalidatePath("/matches");
