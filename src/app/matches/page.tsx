@@ -9,7 +9,7 @@ type Opportunity = {
   deadline_at: string | null; application_url: string;
 };
 
-function assess(item: Opportunity, profile: { country_of_residence: string | null; education_level: string | null; age_years: number | null }) {
+function assess(item: Opportunity, profile: { country_of_residence: string | null; nationality: string | null; education_level: string | null; age_years: number | null }) {
   const checks: string[] = [];
   const unknown: string[] = [];
   const country = (profile.country_of_residence ?? "").trim().toLowerCase();
@@ -17,7 +17,11 @@ function assess(item: Opportunity, profile: { country_of_residence: string | nul
     if (!country) unknown.push("country of residence not in profile");
     else if (!item.eligible_countries.some(value => value.toLowerCase() === country)) checks.push("country of residence is not in the listed eligible countries");
   } else unknown.push("country eligibility not specified");
-  if (item.eligible_nationalities.length) unknown.push("nationality requirements need manual confirmation");
+  if (item.eligible_nationalities.length) {
+    const nationality = (profile.nationality ?? "").trim().toLowerCase();
+    if (!nationality) unknown.push("nationality not in profile; check the provider\u2019s nationality rules");
+    else if (!item.eligible_nationalities.some(value => value.trim().toLowerCase() === nationality)) checks.push("nationality does not match the listed eligible nationalities");
+  } else unknown.push("nationality requirements not specified");
   if (item.education_levels.length) {
     if (!profile.education_level) unknown.push("education level not in profile");
     else if (!item.education_levels.includes(profile.education_level)) checks.push("education level does not match the listed requirement");
@@ -34,13 +38,13 @@ export default async function MatchesPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/matches");
   const [profileResult, opportunitiesResult] = await Promise.all([
-    supabase.from("profiles").select("country_of_residence,education_level,age_years").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("country_of_residence,nationality,education_level,age_years").eq("id", user.id).maybeSingle(),
     supabase.from("opportunities").select("id,title,organization,description,eligible_countries,eligible_nationalities,education_levels,min_age,max_age,funding_type,deadline_at,application_url")
       .eq("publication_status","published").eq("verification_status","verified").eq("opportunity_status","open")
       .order("deadline_at",{ascending:true,nullsFirst:false}).limit(100),
   ]);
-  const profile = profileResult.data ?? { country_of_residence: null, education_level: null, age_years: null };
-  const profileIncomplete = !profile.country_of_residence || !profile.education_level || profile.age_years === null;
+  const profile = profileResult.data ?? { country_of_residence: null, nationality: null, education_level: null, age_years: null };
+  const profileIncomplete = !profile.country_of_residence || !profile.education_level || profile.age_years === null || !profile.nationality;
   const opportunities = (opportunitiesResult.data ?? []) as Opportunity[];
   const assessed = opportunities.map(item => ({ item, result: assess(item, profile) }));
   const candidates = assessed.filter(x => x.result.status !== "not-matched");
@@ -53,7 +57,7 @@ export default async function MatchesPage() {
     <section className="container-shell py-12">
       <p className="eyebrow">ELIGIBILITY MATCHING</p><h1 className="mt-3 font-display text-4xl text-[#101B35]">Opportunities to explore.</h1>
       <p className="mt-3 max-w-3xl leading-7 text-slate-600">ASPIRE compares your profile with published eligibility fields. It removes opportunities that conflict with known age, education, or residence-country requirements, and flags missing information for you to check. It cannot determine official eligibility.</p>
-      {profileIncomplete && <div className="mt-6 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-900">Your profile is incomplete. <Link href="/profile" className="font-bold underline">Add your education level, age, and country of residence</Link> to improve the initial screening.</div>}
+      {profileIncomplete && <div className="mt-6 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-900">Your profile is incomplete. <Link href="/profile" className="font-bold underline">Add your education level, age, country of residence, and nationality</Link> to improve the initial screening.</div>}
       {unavailable ? <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">The opportunity database is not available yet. Connect the ASPIRE Supabase project to activate matching.</div> :
       <><div className="mt-8 grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">Potential matches to check</p><p className="mt-2 font-display text-3xl text-[#101B35]">{candidates.length}</p></div>
