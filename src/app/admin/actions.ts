@@ -74,8 +74,8 @@ export async function publishCatalogItem(formData: FormData) {
   const { supabase } = await requireEditor();
   const table = entityType === "course" ? "courses" : "opportunities";
   const { data: item, error: readError } = await supabase.from(table)
-    .select("id,verification_status").eq("id", entityId).maybeSingle();
-  if (readError || !item || item.verification_status !== "verified") redirect("/admin?error=publish");
+    .select("id,verification_status,opportunity_status").eq("id", entityId).maybeSingle();
+  if (readError || !item || item.verification_status !== "verified" || (entityType === "opportunity" && !["open", "upcoming"].includes(item.opportunity_status))) redirect("/admin?error=publish");
   const { error } = await supabase.from(table).update({ publication_status: "published" }).eq("id", entityId);
   if (error) redirect("/admin?error=publish");
   revalidatePath("/admin"); revalidatePath(entityType === "course" ? "/courses" : "/opportunities");
