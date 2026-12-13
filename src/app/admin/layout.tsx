@@ -5,15 +5,15 @@ import { createClient } from "@/lib/supabase/server";
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/login?next=/admin");
 
-  const { data: role } = await supabase
+  const { data: roles, error } = await supabase
     .from("user_roles")
     .select("role")
     .eq("user_id", user.id)
     .in("role", ["admin", "editor"])
-    .maybeSingle();
+    .limit(1);
 
-  if (!role) redirect("/dashboard");
+  if (error || !roles?.length) redirect("/dashboard");
   return children;
 }
