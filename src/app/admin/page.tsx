@@ -20,7 +20,7 @@ export default async function AdminPage({ searchParams }: Props) {
     <main className="min-h-screen bg-[#f5f7fc]">
       <header className="border-b border-slate-200 bg-white"><nav className="container-shell flex h-20 items-center justify-between">
         <Link href="/" className="text-lg font-black tracking-[.18em] text-[#101B35]">ASPIRE</Link>
-        <div className="flex gap-5 text-sm font-semibold"><Link href="/submit" className="text-[#3867F5]">Submit content</Link><Link href="/dashboard" className="text-[#3867F5]">Student dashboard</Link></div>
+        <div className="flex gap-5 text-sm font-semibold"><Link href="/admin/prepare" className="text-[#3867F5]">Prepare drafts</Link><Link href="/submit" className="text-[#3867F5]">Submit content</Link><Link href="/dashboard" className="text-[#3867F5]">Student dashboard</Link></div>
       </nav></header>
       <section className="container-shell py-12">
         <p className="eyebrow">CONTENT OPERATIONS</p><h1 className="mt-3 font-display text-4xl text-[#101B35]">Administration</h1>
