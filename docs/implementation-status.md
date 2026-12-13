@@ -13,12 +13,14 @@ Last updated: 2026-12-13
 - Students can schedule in-app application reminders and view upcoming reminders on the dashboard. Reminder delivery/notification scheduling still needs a background worker or Supabase scheduled function.
 - Authenticated student content-submission page with submission history and reviewer feedback.
 - Editor/admin review queue with approve, reject and request-changes decisions; contributor notifications are generated after review.
+- Approved course/opportunity suggestions can be converted into structured catalog drafts by an editor. Category selection is backed by starter taxonomy rows; drafts remain unverified and unpublished, and a duplicate-conversion guard is stored on the submission.
+- Dedicated catalog-preparation route has a server-side editor/admin access check; course provider records are reused/created by unique provider name.
 - Admin catalog workflow for recording human source verification, publishing verified listings and setting opportunity lifecycle status.
 - Course and opportunity catalog pages query only verified/published database records; signed-in students can save listings and track applications.
 - Explainable eligibility evaluator with unit tests for match, mismatch, missing data and optional criteria.
 - Protected student dashboard with sign-out action authored.
 - Server-side editor/admin role guard and restricted admin workspace shell authored.
-- GitHub Actions CI workflow runs unit tests, lint, type-check, dependency audit reporting and production build. Full validation has passed on the catalog and dashboard implementation; the latest dependency override run is pending.
+- GitHub Actions CI workflow runs unit tests, lint, type-check, dependency audit reporting and production build. The latest code has not yet been confirmed by a completed green run.
 - Environment variable template and setup documentation committed.
 
 ## External setup still required
@@ -27,7 +29,8 @@ Last updated: 2026-12-13
 - Vercel project creation and environment-variable configuration.
 - Applying and validating migrations against a dedicated ASPIRE database.
 - A committed npm lockfile and production runtime verification.
-- End-to-end testing of submission, verification, publishing, checklist and notification workflows against the live Supabase project.
+- End-to-end testing of submission, draft conversion, verification, publishing, checklist and notification workflows against the live Supabase project.
+- Review the draft conversion workflow under concurrent submissions; current duplicate protection is application-level and should be strengthened with a database constraint/RPC before high-volume use.
 
 ## Important implementation boundaries
 - No sample scholarships or courses are presented as real listings.
