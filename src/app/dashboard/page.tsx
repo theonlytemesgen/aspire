@@ -183,7 +183,7 @@ export default async function DashboardPage({ searchParams }: Props) {
             <ul className="mt-4 divide-y divide-slate-100">
               {reminders.map((reminder) => (
                 <li key={reminder.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <span className="text-sm font-semibold text-[#101B35]">{reminder.applications?.opportunities?.title ?? "Application reminder"}</span>
+                  <span className="text-sm font-semibold text-[#101B35]">{reminder.applications?.[0]?.opportunities?.[0]?.title ?? "Application reminder"}</span>
                   <time dateTime={reminder.remind_at} className="text-xs text-slate-500">{new Date(reminder.remind_at).toLocaleString("en")}</time>
                 </li>
               ))}
