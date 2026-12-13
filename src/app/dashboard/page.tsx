@@ -64,7 +64,7 @@ export default async function DashboardPage({ searchParams }: Props) {
         <nav className="container-shell flex h-20 items-center justify-between">
           <Link href="/" className="text-lg font-black tracking-[.18em] text-[#101B35]">ASPIRE</Link>
           <div className="flex items-center gap-4">
-            <span className="hidden text-sm font-medium text-slate-500 sm:inline">Student workspace</span>
+            <div className="flex items-center gap-4 text-sm font-semibold"><Link href="/matches" className="hidden text-[#3867F5] sm:inline">My matches</Link><Link href="/profile" className="hidden text-slate-600 sm:inline">Profile</Link><span className="hidden text-sm font-medium text-slate-500 sm:inline">Student workspace</span></div>
             <SignOutButton />
           </div>
         </nav>
