@@ -10,6 +10,7 @@ Last updated: 2026-12-13
 - Google OAuth sign-in action and callback route authored.
 - Protected student dashboard connected to saved courses, saved opportunities, application records and unread notifications.
 - Application tracker actions for changing application status, adding personal checklist tasks and marking tasks complete.
+- Students can schedule in-app application reminders and view upcoming reminders on the dashboard. Reminder delivery/notification scheduling still needs a background worker or Supabase scheduled function.
 - Authenticated student content-submission page with submission history and reviewer feedback.
 - Editor/admin review queue with approve, reject and request-changes decisions; contributor notifications are generated after review.
 - Admin catalog workflow for recording human source verification, publishing verified listings and setting opportunity lifecycle status.
