@@ -2,7 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import PrepareCatalogPage from "./prepare-client";
 
-export default async function PreparePage() {
+export default async function PreparePage({ searchParams }: { searchParams: Promise<{ created?: string; error?: string }> }) {
+  const params = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/admin/prepare");
@@ -13,6 +14,6 @@ export default async function PreparePage() {
     supabase.from("course_categories").select("id,name").eq("is_active",true).order("sort_order"),
     supabase.from("opportunity_categories").select("id,name").eq("is_active",true).order("sort_order"),
   ]);
-  return <PrepareCatalogPage submissions={(submissions.data ?? []) as never}
+  return <PrepareCatalogPage message={params.created ? "created" : params.error} submissions={(submissions.data ?? []) as never}
     courseCategories={courses.data ?? []} opportunityCategories={opportunities.data ?? []}/>;
 }
