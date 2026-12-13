@@ -15,6 +15,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps) {
     id: string; title: string; organization: string; description: string;
     eligible_countries: string[]; education_levels: string[]; min_age: number | null;
     max_age: number | null; funding_type: string; funding_details: string | null;
+    academic_requirements: string | null; required_documents: string[];
     deadline_at: string | null; application_url: string;
   }> = [];
   let available = true;
