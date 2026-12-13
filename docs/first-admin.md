@@ -1,22 +1,16 @@
-# Initial administrator setup
+# Grant the first ASPIRE administrator
 
-The ASPIRE app does not grant administrator privileges to the first person who signs in. Every new Google account receives only the `student` role.
-
-After the dedicated ASPIRE Supabase project is created, the initial migration is applied, and the owner has signed in once:
-
-1. Open the ASPIRE Supabase project and go to **SQL Editor**.
-2. Replace `OWNER_EMAIL@example.com` below with the exact Google account email that should own ASPIRE.
-3. Run this statement once:
+1. Create an ASPIRE account using the production sign-in page.
+2. Verify the account email if verification is enabled.
+3. Open the Neon SQL Editor for the ASPIRE production branch.
+4. Run the following statement, replacing the email with the exact owner email:
 
 ```sql
 insert into public.user_roles (user_id, role, assigned_by)
 select id, 'admin', id
-from auth.users
+from neon_auth."user"
 where lower(email) = lower('OWNER_EMAIL@example.com')
 on conflict (user_id, role) do nothing;
 ```
 
-4. Sign out of ASPIRE and sign in again, then open `/admin`.
-5. Keep administrator access limited to trusted maintainers. Do not grant editor/admin roles to public contributors.
-
-If the statement inserts zero rows, confirm that the exact account has completed Google sign-in in the ASPIRE project. Never use an existing AI Club or FraudX project for this operation.
+Do not expose administrator role assignment through public registration. Only an existing administrator should be able to grant editor or administrator access to another account.
