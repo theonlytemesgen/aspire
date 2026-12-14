@@ -29,6 +29,7 @@ export default function Home() {
           </Link>
           <div className="hidden items-center gap-8 text-[13px] font-semibold text-slate-600 md:flex">
             <a className="transition hover:text-[#3867F5]" href="#courses">Explore courses</a>
+            <Link className="transition hover:text-[#3867F5]" href="/subjects">Learning paths</Link>
             <a className="transition hover:text-[#3867F5]" href="#opportunities">Opportunities</a>
             <a className="transition hover:text-[#3867F5]" href="#about">About</a>
             <Link className="transition hover:text-[#3867F5]" href="/submit">Contribute</Link>
@@ -113,6 +114,7 @@ export default function Home() {
               </article>
             ))}
           </div>
+          <div className="mt-8 text-center"><Link href="/subjects" className="inline-flex rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-[#101B35] transition hover:border-blue-300 hover:bg-blue-50">Explore guided subject paths →</Link></div>
         </div>
       </section>
 
