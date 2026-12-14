@@ -21,7 +21,8 @@ export default async function CoursesPage({ searchParams }: PageProps) {
     price_classification: string; certificate_availability: string; course_url: string;
     source_url: string; course_format: string; license_name: string | null; access_notes: string | null; topic: string | null;
   }> = [];
-  let available = true;\n  let topics: string[] = [];
+  let available = true;
+  let topics: string[] = [];
 
   try {
     const supabase = await createClient();
