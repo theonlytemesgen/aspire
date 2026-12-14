@@ -8,7 +8,9 @@ alter table public.courses drop constraint if exists courses_course_format_check
 alter table public.courses add constraint courses_course_format_check
   check (course_format in ('self_paced','instructor_led','video','text','mixed','interactive'));
 
-insert into public.course_categories(name,slug,description,sort_order) values ('Mathematics','mathematics','Algebra, calculus, statistics and mathematical foundations.',2) on conflict (slug) do nothing;\n\ninsert into public.course_providers (name, website_url, description)
+insert into public.course_categories(name,slug,description,sort_order) values ('Mathematics','mathematics','Algebra, calculus, statistics and mathematical foundations.',2) on conflict (slug) do nothing;
+
+insert into public.course_providers (name, website_url, description)
 values
   ('MIT OpenCourseWare','https://ocw.mit.edu/','Free and openly shared teaching materials from MIT courses.'),
   ('OpenStax','https://openstax.org/','Free, peer-reviewed and openly licensed textbooks from Rice University.'),
