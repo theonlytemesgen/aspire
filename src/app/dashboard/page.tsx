@@ -5,6 +5,7 @@ import { SignOutButton } from "./sign-out-button";
 import { addChecklistTask, createApplicationReminder, toggleChecklistTask, updateApplicationStatus } from "./actions";
 
 type SavedCourse = { created_at: string; courses: { title: string; course_url: string } | null };
+type CourseProgress = { course_id: string; is_completed: boolean; updated_at: string; courses: { title: string; topic: string | null; course_url: string } | null };
 type SavedOpportunity = { created_at: string; opportunities: { title: string; organization: string; application_url: string } | null };
 type StudentApplication = { id: string; status: string; opportunities: { title: string; organization: string } | null; application_checklists: Array<{ id: string; task: string; is_completed: boolean; due_at: string | null; sort_order: number }> };
 
@@ -15,7 +16,7 @@ export default async function DashboardPage({ searchParams }: Props) {
   const user = await requireUser();
   const supabase = await createClient();
 
-  const [coursesResult, opportunitiesResult, applicationsResult, notificationsResult, remindersResult] = await Promise.all([
+  const [coursesResult, opportunitiesResult, applicationsResult, notificationsResult, remindersResult, progressResult] = await Promise.all([
     supabase.from("saved_courses")
       .select("created_at,courses(title,course_url)")
       .eq("user_id", user.id)
@@ -44,6 +45,11 @@ export default async function DashboardPage({ searchParams }: Props) {
       .gte("remind_at", new Date().toISOString())
       .order("remind_at", { ascending: true })
       .limit(8),
+    supabase.from("course_progress")
+      .select("course_id,is_completed,updated_at,courses(title,topic,course_url)")
+      .eq("user_id", user.id)
+      .order("updated_at", { ascending: false })
+      .limit(100),
   ]);
 
   const savedCourses = (coursesResult.data ?? []) as unknown as SavedCourse[];
@@ -51,10 +57,12 @@ export default async function DashboardPage({ searchParams }: Props) {
   const applications = (applicationsResult.data ?? []) as unknown as StudentApplication[];
   const notifications = notificationsResult.data ?? [];
   const reminders = remindersResult.data ?? [];
+  const learningProgress = (progressResult.data ?? []) as unknown as CourseProgress[];
+  const completedResources = learningProgress.filter((item) => item.is_completed).length;
   const displayName = user.name ??
     user.email?.split("@")[0] ??
     "Student";
-  const databaseReady = !coursesResult.error && !opportunitiesResult.error && !applicationsResult.error && !remindersResult.error;
+  const databaseReady = !coursesResult.error && !opportunitiesResult.error && !applicationsResult.error && !remindersResult.error && !progressResult.error;
 
   return (
     <main className="min-h-screen bg-[#f5f7fc]">
@@ -80,11 +88,12 @@ export default async function DashboardPage({ searchParams }: Props) {
           </div>
         )}
 
-        <div className="mt-9 grid gap-4 sm:grid-cols-3">
+        <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[
             ["Saved courses", savedCourses.length],
             ["Saved opportunities", savedOpportunities.length],
             ["Applications", applications.length],
+            ["Resources completed", completedResources],
           ].map(([label, count]) => (
             <article key={label} className="rounded-2xl border border-slate-200 bg-white p-5">
               <p className="text-sm font-semibold text-slate-500">{label}</p>
@@ -92,6 +101,23 @@ export default async function DashboardPage({ searchParams }: Props) {
             </article>
           ))}
         </div>
+
+        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><h2 className="font-bold text-[#101B35]">Learning progress</h2><p className="mt-1 text-sm text-slate-500">Completed resources are saved to your account across devices.</p></div>
+            <Link href="/subjects" className="text-xs font-bold text-[#3867F5] hover:underline">Explore subject paths →</Link>
+          </div>
+          {learningProgress.length === 0 ? <p className="mt-5 text-sm text-slate-500">You have not marked any resources yet. Open a subject path and mark each resource when you finish it.</p> : (
+            <ul className="mt-4 divide-y divide-slate-100">
+              {learningProgress.slice(0, 8).map((item) => (
+                <li key={item.course_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div className="min-w-0"><p className="text-sm font-semibold text-[#101B35]">{item.courses?.title ?? "Learning resource"}</p><p className="mt-1 text-xs text-slate-500">{item.courses?.topic ?? "Subject resource"} · {item.is_completed ? "Completed" : "Not completed yet"}</p></div>
+                  <Link href="/subjects" className="shrink-0 text-xs font-bold text-[#3867F5] hover:underline">Open learning paths →</Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         <div className="mt-9 grid gap-6 lg:grid-cols-2">
           <section className="rounded-2xl border border-slate-200 bg-white p-6">
