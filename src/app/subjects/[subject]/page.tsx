@@ -115,7 +115,7 @@ export default async function SubjectPage({
           {!signedIn && <p className="mt-3 text-xs leading-5 text-slate-500">Sign in to save completed resources and continue from another device.</p>}
           {signedIn && !progressAvailable && <p role="status" className="mt-3 text-xs text-amber-700">Progress could not be loaded right now.</p>}
         </div>
-        {queryParams.progress === "error" && <p role="alert" className="mt-5 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">We couldn't save that progress update. Please try again.</p>}
+        {queryParams.progress === "error" && <p role="alert" className="mt-5 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">We couldn&apos;t save that progress update. Please try again.</p>}
         <div className="mt-8 flex flex-wrap gap-2">
           {subject.stages.map((stage, index) => <a key={stage.level} href={"#stage-" + index} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:border-blue-300">{stage.level}</a>)}
           <span className="ml-auto self-center text-xs text-slate-500">{topicNames.length} topics · {courses.length} resources</span>
