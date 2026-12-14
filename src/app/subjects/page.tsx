@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { subjectPaths } from "@/lib/learning-paths";
 
 export default async function SubjectsPage() {
-  let topicCounts: Record<string, number> = {};
+  const topicCounts: Record<string, number> = {};
   let available = true;
   try {
     const supabase = await createClient();
