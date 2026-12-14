@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/guards";
 import { SignOutButton } from "./sign-out-button";
+import { subjectPaths } from "@/lib/learning-paths";
 import { addChecklistTask, createApplicationReminder, toggleChecklistTask, updateApplicationStatus } from "./actions";
 
 type SavedCourse = { created_at: string; courses: { title: string; course_url: string } | null };
@@ -109,12 +110,15 @@ export default async function DashboardPage({ searchParams }: Props) {
           </div>
           {learningProgress.length === 0 ? <p className="mt-5 text-sm text-slate-500">You have not marked any resources yet. Open a subject path and mark each resource when you finish it.</p> : (
             <ul className="mt-4 divide-y divide-slate-100">
-              {learningProgress.slice(0, 8).map((item) => (
-                <li key={item.course_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <div className="min-w-0"><p className="text-sm font-semibold text-[#101B35]">{item.courses?.title ?? "Learning resource"}</p><p className="mt-1 text-xs text-slate-500">{item.courses?.topic ?? "Subject resource"} · {item.is_completed ? "Completed" : "Not completed yet"}</p></div>
-                  <Link href="/subjects" className="shrink-0 text-xs font-bold text-[#3867F5] hover:underline">Open learning paths →</Link>
-                </li>
-              ))}
+              {learningProgress.slice(0, 8).map((item) => {
+                const subject = item.courses?.topic ? subjectPaths.find((path) => path.stages.some((stage) => stage.topics.includes(item.courses!.topic!))) : undefined;
+                return (
+                  <li key={item.course_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <div className="min-w-0"><p className="text-sm font-semibold text-[#101B35]">{item.courses?.title ?? "Learning resource"}</p><p className="mt-1 text-xs text-slate-500">{item.courses?.topic ?? "Subject resource"} · {item.is_completed ? "Completed" : "Not completed yet"}</p></div>
+                    <Link href={subject ? "/subjects/" + subject.slug : "/subjects"} className="shrink-0 text-xs font-bold text-[#3867F5] hover:underline">Continue subject →</Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>
