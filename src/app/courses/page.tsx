@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { saveCourse } from "./actions";
 
-type PageProps = { searchParams: Promise<{ q?: string; saved?: string; save?: string }> };
+type PageProps = { searchParams: Promise<{ q?: string; topic?: string; saved?: string; save?: string }> };
 
 const formatLabels: Record<string, string> = {
   self_paced: "Self-paced course",
@@ -14,23 +14,23 @@ const formatLabels: Record<string, string> = {
 };
 
 export default async function CoursesPage({ searchParams }: PageProps) {
-  const { q = "", saved, save } = await searchParams;
+  const { q = "", topic = "", saved, save } = await searchParams;
   let courses: Array<{
     id: string; title: string; description: string; institution: string | null;
     difficulty: string; language: string; estimated_duration: string | null;
     price_classification: string; certificate_availability: string; course_url: string;
-    source_url: string; course_format: string; license_name: string | null; access_notes: string | null;
+    source_url: string; course_format: string; license_name: string | null; access_notes: string | null; topic: string | null;
   }> = [];
-  let available = true;
+  let available = true;\n  let topics: string[] = [];
 
   try {
     const supabase = await createClient();
     let query = supabase.from("courses")
-      .select("id,title,description,institution,difficulty,language,estimated_duration,price_classification,certificate_availability,course_url,source_url,course_format,license_name,access_notes")
+      .select("id,title,description,institution,difficulty,language,estimated_duration,price_classification,certificate_availability,course_url,source_url,course_format,license_name,access_notes,topic")
       .eq("publication_status", "published")
       .eq("verification_status", "verified")
       .order("title")
-      .limit(60);
+      .limit(200);
     if (q.trim()) query = query.ilike("title", "%" + q.trim().replace(/[%_]/g, "") + "%");
     const result = await query;
     if (result.error) available = false;
@@ -76,7 +76,7 @@ export default async function CoursesPage({ searchParams }: PageProps) {
                   <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">Free access</span>
                   <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-600">{formatLabels[course.course_format] ?? "Learning resource"}</span>
                 </div>
-                <h2 className="mt-4 text-xl font-bold text-[#101B35]">{course.title}</h2>
+                {course.topic && <span className="mt-4 inline-flex rounded-md bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800">{course.topic}</span>}\n                <h2 className="mt-3 text-xl font-bold text-[#101B35]">{course.title}</h2>
                 {course.institution && <p className="mt-1 text-sm font-semibold text-slate-500">{course.institution}</p>}
                 <p className="mt-3 text-sm leading-6 text-slate-600">{course.description}</p>
                 <p className="mt-4 text-xs text-slate-500">{course.language} · {course.estimated_duration ?? "Duration not specified"} · Certificate: {course.certificate_availability.replace(/_/g, " ")}</p>
@@ -85,7 +85,7 @@ export default async function CoursesPage({ searchParams }: PageProps) {
                 <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
                   <a href={course.course_url} target="_blank" rel="noopener noreferrer" className="inline-flex text-sm font-bold text-[#3867F5] hover:underline">Open resource ↗</a>
                   <a href={course.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex text-sm font-semibold text-slate-600 hover:underline">Provider & license ↗</a>
-                  <form action={saveCourse}><input type="hidden" name="courseId" value={course.id} /><input type="hidden" name="returnTo" value={q ? "/courses?q=" + encodeURIComponent(q) : "/courses"} /><button type="submit" className="text-sm font-bold text-[#101B35] hover:underline">Save +</button></form>
+                  <form action={saveCourse}><input type="hidden" name="courseId" value={course.id} /><input type="hidden" name="returnTo" value={"/courses" + (q ? "?q=" + encodeURIComponent(q) : "") + (topic ? (q ? "&" : "?") + "topic=" + encodeURIComponent(topic) : "")} /><button type="submit" className="text-sm font-bold text-[#101B35] hover:underline">Save +</button></form>
                 </div>
               </article>
             ))}
