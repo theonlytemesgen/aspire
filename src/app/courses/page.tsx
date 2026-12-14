@@ -65,7 +65,7 @@ export default async function CoursesPage({ searchParams }: PageProps) {
         <p className="eyebrow">LEARNING LIBRARY</p>
         <h1 className="mt-3 font-display text-4xl text-[#101B35] sm:text-5xl">Learn from trusted resources.</h1>
         <p className="mt-4 max-w-2xl leading-7 text-slate-600">Explore free university courses, video lessons, open textbooks, coding curricula and interactive simulations. Every listing links to its original provider.</p>
-        <p className="mt-3 max-w-2xl text-xs leading-5 text-slate-500">Free access does not always mean an open license. ASPIRE displays the provider's stated license or terms where available; check the original source before reusing or redistributing materials.</p>
+        <p className="mt-3 max-w-2xl text-xs leading-5 text-slate-500">Free access does not always mean an open license. ASPIRE displays the provider&apos;s stated license or terms where available; check the original source before reusing or redistributing materials.</p>
         <div className="mt-7 rounded-2xl border border-blue-100 bg-blue-50 p-5 sm:flex sm:items-center sm:justify-between">
           <div><p className="font-bold text-[#101B35]">Prefer a structured route?</p><p className="mt-1 text-sm text-slate-600">Choose a subject and follow a curated beginner-to-advanced sequence.</p></div>
           <Link href="/subjects" className="mt-4 inline-flex text-sm font-bold text-[#3867F5] hover:underline sm:mt-0">Explore learning paths →</Link>
