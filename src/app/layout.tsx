@@ -19,6 +19,11 @@ export const metadata: Metadata = {
   description:
     "Explore free courses, discover scholarships and find opportunities from around the world.",
   applicationName: "ASPIRE",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export default function RootLayout({
