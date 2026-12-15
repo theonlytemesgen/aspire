@@ -63,6 +63,12 @@ export default function Home() {
             Sign in <span aria-hidden="true">↗</span>
           </Link>
         </nav>
+        <div className="container-shell flex gap-5 overflow-x-auto border-t border-[#e4e8e1] py-3 text-xs text-[#59665d] md:hidden">
+          <Link className="shrink-0" href="/courses">Courses</Link>
+          <Link className="shrink-0" href="/subjects">Learning paths</Link>
+          <Link className="shrink-0" href="/opportunities">Opportunities</Link>
+          <Link className="shrink-0" href="/submit">Contribute</Link>
+        </div>
       </header>
 
       <section className="border-b border-[#e4e8e1]">
