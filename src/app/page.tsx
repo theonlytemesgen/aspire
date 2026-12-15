@@ -1,172 +1,211 @@
 import Link from "next/link";
 
-const categories = [
-  ["01", "Artificial Intelligence", "Machine learning, data science and intelligent systems"],
-  ["02", "Computer Science", "Programming, algorithms and software engineering"],
-  ["03", "Mathematics & Physics", "Build strong foundations and explore big ideas"],
-  ["04", "Engineering", "Robotics, electronics and emerging technologies"],
-  ["05", "Business & Finance", "Entrepreneurship, economics and financial literacy"],
-  ["06", "Research", "Scientific methods, discovery and academic writing"],
-];
-
-const steps = [
-  ["01", "Discover", "Find credible courses, scholarships and opportunities."],
-  ["02", "Prepare", "Build your skills and organize your applications."],
-  ["03", "Achieve", "Move forward with clarity, confidence and purpose."],
+const learningAreas = [
+  {
+    number: "01",
+    title: "Mathematics & physics",
+    detail: "From algebra and calculus to mechanics, electricity and waves.",
+    href: "/subjects/mathematics",
+  },
+  {
+    number: "02",
+    title: "Biology & chemistry",
+    detail: "Explore living systems, matter, reactions and the science around us.",
+    href: "/subjects/chemistry",
+  },
+  {
+    number: "03",
+    title: "Computing & AI",
+    detail: "Learn programming, algorithms, data science and artificial intelligence.",
+    href: "/subjects/computing-ai",
+  },
+  {
+    number: "04",
+    title: "Engineering & technology",
+    detail: "Get started with electronics, robotics, energy and design.",
+    href: "/subjects/other-sciences",
+  },
+  {
+    number: "05",
+    title: "Business & economics",
+    detail: "Understand markets, money, entrepreneurship and how organisations work.",
+    href: "/subjects/business-economics",
+  },
+  {
+    number: "06",
+    title: "Research & study skills",
+    detail: "Find ways to investigate questions, write clearly and study with purpose.",
+    href: "/subjects/research-and-study",
+  },
 ];
 
 export default function Home() {
   return (
-    <main className="min-h-screen overflow-hidden bg-white text-[#101827]">
-      <header className="relative z-10 border-b border-slate-100 bg-white/90">
-        <nav className="container-shell flex h-[78px] items-center justify-between" aria-label="Main navigation">
-          <Link href="/" className="flex items-center gap-3" aria-label="ASPIRE home">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#101B35] text-sm font-black tracking-tight text-white">A.</span>
+    <main className="min-h-screen bg-[#f7f7f3] text-[#202923]">
+      <header className="border-b border-[#e4e8e1] bg-[#f7f7f3]">
+        <nav className="container-shell flex min-h-[76px] items-center justify-between gap-6" aria-label="Main navigation">
+          <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="ASPIRE home">
+            <span className="grid h-10 w-10 place-items-center bg-[#174f43] font-display text-xl text-white">A</span>
             <span>
-              <span className="block text-[17px] font-extrabold tracking-[0.18em] text-[#101B35]">ASPIRE</span>
-              <span className="block text-[9px] font-semibold tracking-[0.2em] text-slate-500">LEARN. DISCOVER. ACHIEVE.</span>
+              <span className="block text-[16px] font-bold tracking-[.13em] text-[#174f43]">ASPIRE</span>
+              <span className="mt-0.5 block text-[9px] tracking-[.14em] text-[#6d786f]">LEARN. DISCOVER. ACHIEVE.</span>
             </span>
           </Link>
-          <div className="hidden items-center gap-8 text-[13px] font-semibold text-slate-600 md:flex">
-            <a className="transition hover:text-[#3867F5]" href="#courses">Explore courses</a>
-            <Link className="transition hover:text-[#3867F5]" href="/subjects">Learning paths</Link>
-            <a className="transition hover:text-[#3867F5]" href="#opportunities">Opportunities</a>
-            <a className="transition hover:text-[#3867F5]" href="#about">About</a>
-            <Link className="transition hover:text-[#3867F5]" href="/submit">Contribute</Link>
+
+          <div className="hidden items-center gap-7 text-[13px] text-[#46534a] md:flex">
+            <Link className="hover:text-[#14745c]" href="/courses">Courses</Link>
+            <Link className="hover:text-[#14745c]" href="/subjects">Learning paths</Link>
+            <Link className="hover:text-[#14745c]" href="/opportunities">Opportunities</Link>
+            <Link className="hover:text-[#14745c]" href="/submit">Contribute</Link>
           </div>
-          <a href="#explore" className="rounded-full bg-[#3867F5] px-5 py-3 text-xs font-bold text-white shadow-lg shadow-blue-500/20 transition hover:-translate-y-0.5 hover:bg-[#2855df]">
-            Start exploring <span aria-hidden="true">↗</span>
-          </a>
+
+          <Link href="/login" className="border border-[#174f43] px-4 py-2.5 text-xs font-semibold text-[#174f43] transition hover:bg-[#174f43] hover:text-white">
+            Sign in <span aria-hidden="true">↗</span>
+          </Link>
         </nav>
       </header>
 
-      <section id="explore" className="relative">
-        <div className="pointer-events-none absolute -right-36 -top-32 h-[520px] w-[520px] rounded-full bg-[#EAF0FF] blur-3xl" />
-        <div className="container-shell relative grid min-h-[610px] items-center gap-12 py-20 lg:grid-cols-[1.15fr_.85fr]">
-          <div className="max-w-[690px]">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-2 text-[11px] font-bold tracking-wide text-[#3867F5] shadow-sm">
-              <span className="h-2 w-2 rounded-full bg-[#16A68A]" />
-              BUILT TO OPEN DOORS FOR STUDENTS
-            </div>
-            <h1 className="font-display text-[clamp(3.6rem,7vw,6.2rem)] leading-[.99] tracking-[-.055em] text-[#101B35]">
-              Discover.<br />Learn. <span className="italic text-[#3867F5]">Aspire.</span>
-            </h1>
-            <p className="mt-8 max-w-[540px] text-lg leading-8 text-slate-600">
-              Everything you need to move closer to your ambitions. Explore free courses, discover scholarships and find opportunities from around the world.
+      <section className="border-b border-[#e4e8e1]">
+        <div className="container-shell grid gap-12 py-16 md:py-24 lg:grid-cols-[1.2fr_.8fr] lg:items-end">
+          <div className="max-w-[720px]">
+            <p className="mb-6 text-[11px] font-semibold uppercase tracking-[.19em] text-[#28735d]">
+              A learning and opportunity platform by St. John AI Club
             </p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Link href="/courses" className="rounded-full bg-[#101B35] px-7 py-4 text-sm font-bold text-white transition hover:bg-[#20345f]">Explore learning <span aria-hidden="true">→</span></Link>
-              <Link href="/opportunities" className="rounded-full border border-slate-200 bg-white px-7 py-4 text-sm font-bold text-[#101B35] transition hover:border-blue-300 hover:bg-blue-50">Find opportunities</Link>
+            <h1 className="font-display text-[clamp(3.1rem,7vw,6.4rem)] leading-[.98] tracking-[-.045em] text-[#1c2d25]">
+              Find your next<br />
+              <span className="text-[#28735d]">starting point.</span>
+            </h1>
+            <p className="mt-7 max-w-[570px] text-[16px] leading-8 text-[#59665d]">
+              Good learning resources and opportunities are out there. ASPIRE brings them into one place, so students can spend less time searching and more time making progress.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link href="/courses" className="inline-flex items-center gap-3 bg-[#174f43] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#103d33]">
+                Browse free learning resources <span aria-hidden="true">→</span>
+              </Link>
+              <Link href="/opportunities" className="text-sm font-semibold text-[#285c4b] underline decoration-[#a9bdb1] underline-offset-4 hover:decoration-[#285c4b]">
+                Explore opportunities
+              </Link>
             </div>
-            <p className="mt-8 text-xs font-medium text-slate-400">Created by St. John AI Club · Prioritizing Ethiopian students</p>
+            <p className="mt-8 text-xs text-[#78847b]">Built in Ethiopia, for curious students everywhere.</p>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[440px]">
-            <div className="absolute -left-8 top-12 h-32 w-32 rounded-full border border-blue-100" />
-            <div className="relative rounded-[2rem] bg-[#101B35] p-7 text-white shadow-2xl shadow-[#101B35]/20">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold tracking-[.2em] text-blue-200">YOUR NEXT CHAPTER</span>
-                <span className="rounded-full bg-white/10 px-3 py-1 text-[10px] text-blue-100">01 / 03</span>
-              </div>
-              <div className="mt-12">
-                <p className="font-display text-4xl leading-tight">Potential is<br /><span className="italic text-[#8EA8FF]">everywhere.</span></p>
-                <p className="mt-5 max-w-[270px] text-sm leading-6 text-slate-300">The right knowledge and opportunity can change the direction of a future.</p>
-              </div>
-              <div className="mt-12 space-y-3">
-                {["Learn something extraordinary", "Find an opportunity that fits", "Take your next step"].map((item, index) => (
-                  <div key={item} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.06] p-3">
-                    <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#3867F5] text-[10px] font-bold">{index + 1}</span>
-                    <span className="text-xs font-medium text-slate-200">{item}</span>
-                    <span className="ml-auto text-[#16A68A]">↗</span>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-5 text-[10px] tracking-widest text-slate-400">
-                <span>ASPIRE PLATFORM</span><span>LEARN · GROW · LEAD</span>
-              </div>
+          <aside className="border-l-2 border-[#8cae9d] py-2 pl-6 lg:mb-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-[#28735d]">A simple place to begin</p>
+            <h2 className="mt-4 max-w-sm font-display text-3xl leading-tight text-[#25382e]">
+              You don't need to have everything figured out.
+            </h2>
+            <p className="mt-4 max-w-sm text-sm leading-7 text-[#657168]">
+              Start with a subject you enjoy, look through the resources, or see what programmes are open to students.
+            </p>
+            <div className="mt-6 flex flex-col gap-3 text-sm">
+              <Link href="/subjects" className="flex items-center justify-between border-b border-[#dfe5dd] pb-3 font-medium text-[#285c4b] hover:text-[#174f43]">
+                Choose a learning path <span>↗</span>
+              </Link>
+              <Link href="/opportunities" className="flex items-center justify-between border-b border-[#dfe5dd] pb-3 font-medium text-[#285c4b] hover:text-[#174f43]">
+                Find scholarships and programmes <span>↗</span>
+              </Link>
+              <Link href="/submit" className="flex items-center justify-between border-b border-[#dfe5dd] pb-3 font-medium text-[#285c4b] hover:text-[#174f43]">
+                Share a useful resource <span>↗</span>
+              </Link>
             </div>
-            <div className="absolute -bottom-6 -right-5 rounded-2xl border border-slate-100 bg-white px-5 py-4 shadow-xl">
-              <p className="text-[10px] font-bold tracking-widest text-slate-400">MADE FOR</p>
-              <p className="mt-1 text-sm font-extrabold text-[#101B35]">Ambitious learners</p>
-            </div>
-          </div>
+          </aside>
         </div>
       </section>
 
-      <section id="courses" className="bg-[#F7F9FF] py-24">
+      <section id="learning" className="py-16 md:py-24">
         <div className="container-shell">
-          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+          <div className="grid gap-5 md:grid-cols-[1fr_350px] md:items-end">
             <div>
-              <p className="eyebrow">Explore knowledge</p>
-              <h2 className="mt-4 font-display text-4xl tracking-tight text-[#101B35] md:text-5xl">A world of learning,<br />within reach.</h2>
+              <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-[#28735d]">Explore by subject</p>
+              <h2 className="mt-4 max-w-2xl font-display text-4xl leading-tight tracking-[-.025em] text-[#25382e] md:text-5xl">
+                Follow a question.<br />See where it takes you.
+              </h2>
             </div>
-            <p className="max-w-[370px] text-sm leading-7 text-slate-500">Find high-quality learning resources across the subjects shaping tomorrow. Start with a field that inspires you.</p>
+            <p className="text-sm leading-7 text-[#657168]">
+              Browse organised topics and find courses, videos, textbooks and other learning material from established providers.
+            </p>
           </div>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map(([number, title, description]) => (
-              <article key={number} className="group rounded-2xl border border-slate-200/80 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-soft">
+
+          <div className="mt-11 grid border-l border-t border-[#dfe5dd] sm:grid-cols-2 lg:grid-cols-3">
+            {learningAreas.map((area) => (
+              <Link
+                key={area.number}
+                href={area.href}
+                className="group min-h-[190px] border-b border-r border-[#dfe5dd] bg-transparent p-6 transition-colors hover:bg-[#eef2eb] md:p-7"
+              >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-widest text-[#3867F5]">{number}</span>
-                  <span className="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-[#3867F5]">↗</span>
+                  <span className="text-[11px] font-semibold tracking-[.12em] text-[#7c8a80]">{area.number}</span>
+                  <span className="text-lg text-[#8da096] transition-transform group-hover:translate-x-1 group-hover:text-[#28735d]">↗</span>
                 </div>
-                <h3 className="mt-8 text-lg font-bold text-[#101B35]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-500">{description}</p>
-              </article>
+                <h3 className="mt-8 font-display text-[23px] text-[#263a30]">{area.title}</h3>
+                <p className="mt-2 max-w-[290px] text-[13px] leading-6 text-[#68756c]">{area.detail}</p>
+              </Link>
             ))}
           </div>
-          <div className="mt-8 text-center"><Link href="/subjects" className="inline-flex rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-[#101B35] transition hover:border-blue-300 hover:bg-blue-50">Explore guided subject paths →</Link></div>
+
+          <div className="mt-7">
+            <Link href="/subjects" className="text-sm font-semibold text-[#285c4b] underline decoration-[#a9bdb1] underline-offset-4 hover:decoration-[#285c4b]">
+              View all learning paths →
+            </Link>
+          </div>
         </div>
       </section>
 
-      <section id="opportunities" className="py-24">
-        <div className="container-shell grid items-center gap-12 lg:grid-cols-2">
+      <section className="border-y border-[#e0e6de] bg-[#edf1eb] py-16 md:py-20">
+        <div className="container-shell grid gap-10 md:grid-cols-[.9fr_1.1fr] md:items-center">
           <div>
-            <p className="eyebrow">Beyond the classroom</p>
-            <h2 className="mt-4 font-display text-4xl leading-tight tracking-tight text-[#101B35] md:text-5xl">Your next opportunity<br />could be one search away.</h2>
-            <p className="mt-6 max-w-lg text-sm leading-7 text-slate-500">Explore scholarships, research programs, internships, competitions and more. Find opportunities that match your goals and circumstances.</p>
-            <Link href="/opportunities" className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#3867F5] px-6 py-4 text-sm font-bold text-white transition hover:bg-[#2855df]">Discover what is possible <span>→</span></Link>
+            <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-[#28735d]">Beyond lessons</p>
+            <h2 className="mt-4 font-display text-4xl leading-tight text-[#25382e] md:text-5xl">
+              The next step might be an opportunity.
+            </h2>
           </div>
-          <div className="rounded-[2rem] border border-slate-100 bg-[#F7F9FF] p-7 md:p-10">
-            <p className="text-xs font-bold tracking-[.18em] text-slate-400">OPPORTUNITY, MADE CLEAR</p>
-            <div className="mt-7 space-y-4">
-              {[
-                ["Scholarships", "Funding for your education", "01"],
-                ["Research programs", "Learn by contributing to discovery", "02"],
-                ["Competitions", "Put your ideas into action", "03"],
-                ["Internships & fellowships", "Build experience beyond school", "04"],
-              ].map(([title, detail, n]) => (
-                <div key={n} className="flex items-center gap-4 rounded-xl bg-white p-4 shadow-sm">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#EAF0FF] text-xs font-extrabold text-[#3867F5]">{n}</span>
-                  <div><h3 className="text-sm font-bold text-[#101B35]">{title}</h3><p className="mt-1 text-xs text-slate-500">{detail}</p></div>
-                  <span className="ml-auto text-slate-300">↗</span>
-                </div>
-              ))}
-            </div>
+          <div>
+            <p className="max-w-xl text-sm leading-7 text-[#5f6d63]">
+              Scholarships, competitions, research programmes and other opportunities can be difficult to keep track of. ASPIRE is designed to help students discover them, understand the requirements and organise what they need to do next.
+            </p>
+            <Link href="/opportunities" className="mt-7 inline-flex items-center gap-4 border-b border-[#78988a] pb-2 text-sm font-semibold text-[#174f43] hover:border-[#174f43]">
+              Browse opportunities <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </div>
       </section>
 
-      <section id="about" className="bg-[#101B35] py-24 text-white">
-        <div className="container-shell">
-          <p className="text-xs font-bold tracking-[.2em] text-[#8EA8FF]">THE ASPIRE APPROACH</p>
-          <h2 className="mt-5 max-w-2xl font-display text-4xl leading-tight md:text-5xl">Knowledge should open doors, not depend on where you start.</h2>
-          <div className="mt-14 grid gap-9 md:grid-cols-3">
-            {steps.map(([number, title, description]) => (
-              <div key={number} className="border-t border-white/20 pt-5">
-                <span className="text-xs font-bold tracking-widest text-[#8EA8FF]">{number}</span>
-                <h3 className="mt-5 font-display text-3xl">{title}</h3>
-                <p className="mt-3 text-sm leading-7 text-slate-300">{description}</p>
-              </div>
-            ))}
+      <section className="py-16 md:py-20">
+        <div className="container-shell grid gap-10 md:grid-cols-3">
+          <div className="md:col-span-1">
+            <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-[#28735d]">Why we built it</p>
+            <h2 className="mt-4 font-display text-4xl leading-tight text-[#25382e]">Useful information should be easier to reach.</h2>
+          </div>
+          <div className="space-y-5 text-sm leading-7 text-[#657168] md:col-span-2">
+            <p>
+              ASPIRE is a project by St. John AI Club. We started with a straightforward idea: students should be able to find good learning material and relevant opportunities without having to search dozens of different websites.
+            </p>
+            <p>
+              The platform brings together links to external learning resources and a place to keep track of opportunities and applications. The resources remain with their original providers; ASPIRE helps you find and organise them.
+            </p>
+            <p>
+              If you know a course, programme or scholarship that should be listed, you can send it to the team for review.
+            </p>
+            <Link href="/submit" className="inline-flex items-center gap-3 font-semibold text-[#285c4b] underline decoration-[#a9bdb1] underline-offset-4 hover:decoration-[#285c4b]">
+              Suggest a resource or opportunity <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </div>
       </section>
 
-      <footer className="bg-white py-10">
-        <div className="container-shell flex flex-col justify-between gap-5 text-xs text-slate-500 md:flex-row md:items-center">
-          <div><span className="font-extrabold tracking-[.2em] text-[#101B35]">ASPIRE</span><p className="mt-2">Learn. Discover. Achieve.</p></div>
-          <p>Created by St. John AI Club · Built for learners everywhere.</p>
-          <p>© {new Date().getFullYear()} ASPIRE. All rights reserved.</p>
+      <footer className="border-t border-[#dfe5dd] bg-[#f1f3ee] py-9">
+        <div className="container-shell flex flex-col gap-6 text-xs text-[#69766d] md:flex-row md:items-center md:justify-between">
+          <div>
+            <span className="font-bold tracking-[.15em] text-[#174f43]">ASPIRE</span>
+            <p className="mt-1">Learn. Discover. Achieve.</p>
+          </div>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link href="/courses" className="hover:text-[#174f43]">Courses</Link>
+            <Link href="/subjects" className="hover:text-[#174f43]">Learning paths</Link>
+            <Link href="/opportunities" className="hover:text-[#174f43]">Opportunities</Link>
+            <Link href="/submit" className="hover:text-[#174f43]">Contribute</Link>
+          </div>
+          <p>Created by St. John AI Club · © {new Date().getFullYear()} ASPIRE</p>
         </div>
       </footer>
     </main>
