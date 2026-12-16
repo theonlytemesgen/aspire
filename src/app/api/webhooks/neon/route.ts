@@ -66,7 +66,7 @@ async function verifyNeonWebhook(rawBody: string, headers: Headers) {
   const timestampAndBody = `${timestamp}.${bodyBase64}`;
   const encodedPayload = Buffer.from(timestampAndBody, "utf8").toString("base64url");
   const signingInput = `${protectedHeader}.${encodedPayload}`;
-  const publicKey = crypto.createPublicKey({ key: jwk, format: "jwk" });
+  const publicKey = crypto.createPublicKey({ key: JSON.parse(JSON.stringify(jwk)), format: "jwk" });
   const valid = crypto.verify(
     null,
     Buffer.from(signingInput, "utf8"),
