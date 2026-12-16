@@ -83,7 +83,7 @@ export function LoginPanel() {
       <button type="button" disabled={busy} onClick={signInWithGoogle} className="w-full rounded-full border border-slate-200 px-5 py-3.5 text-sm font-semibold text-[#101B35] transition hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
         Continue with Google
       </button>
-      <p className="mt-3 text-center text-xs leading-5 text-slate-500">Google sign-in is connected to ASPIRE. Production use requires ASPIRE’s own Google OAuth credentials.</p>
+      <p className="mt-3 text-center text-xs leading-5 text-slate-500">Google sign-in is not enabled yet. Email and password sign-in are available; Google sign-in requires ASPIRE’s production OAuth credentials.</p>
     </div>
   );
 }
