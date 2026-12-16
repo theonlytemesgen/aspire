@@ -47,7 +47,6 @@ export const subjectPaths: SubjectPath[] = [
     stages: [
       { level: "Beginner", description: "Learn atomic structure, periodic patterns and chemical bonding.", topics: ["Atomic structure, periodic table & bonding"] },
       { level: "Intermediate", description: "Use equations and quantities to describe chemical change.", topics: ["Chemical reactions & stoichiometry"] },
-      { level: "Advanced", description: "Extend your understanding with a broader chemistry text and simulations.", topics: ["Atomic structure, periodic table & bonding", "Chemical reactions & stoichiometry"] },
     ],
   },
   {
@@ -83,7 +82,6 @@ export const subjectPaths: SubjectPath[] = [
     stages: [
       { level: "Beginner", description: "Build core language knowledge and comprehension.", topics: ["English grammar & vocabulary", "English listening & speaking"] },
       { level: "Intermediate", description: "Read, write and communicate in more structured contexts.", topics: ["Academic reading, writing & research"] },
-      { level: "Advanced", description: "Strengthen academic research, argument and citation practices.", topics: ["Academic reading, writing & research"] },
     ],
   },
   {
@@ -95,7 +93,6 @@ export const subjectPaths: SubjectPath[] = [
     stages: [
       { level: "Beginner", description: "Learn how organizations work and how markets are structured.", topics: ["Business foundations & management", "Economics & markets"] },
       { level: "Intermediate", description: "Explore how ideas become ventures and reach customers.", topics: ["Entrepreneurship & marketing"] },
-      { level: "Advanced", description: "Combine business, marketing and economic perspectives in case analysis.", topics: ["Business foundations & management", "Economics & markets", "Entrepreneurship & marketing"] },
     ],
   },
   {
@@ -107,7 +104,6 @@ export const subjectPaths: SubjectPath[] = [
     stages: [
       { level: "Beginner", description: "Build effective routines and independent learning strategies.", topics: ["Study skills & academic success"] },
       { level: "Intermediate", description: "Learn to read critically and organize evidence.", topics: ["Academic reading, writing & research"] },
-      { level: "Advanced", description: "Develop a research question, support claims and cite sources responsibly.", topics: ["Academic reading, writing & research"] },
     ],
   },
   {
