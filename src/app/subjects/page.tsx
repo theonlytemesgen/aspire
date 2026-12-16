@@ -34,7 +34,7 @@ export default async function SubjectsPage() {
       <section className="container-shell py-14">
         <p className="eyebrow">GUIDED LEARNING</p>
         <h1 className="mt-3 max-w-3xl font-display text-4xl text-[#101B35] sm:text-5xl">Choose a subject. Follow a path.</h1>
-        <p className="mt-4 max-w-2xl leading-7 text-slate-600">Each subject is organized into beginner, intermediate and advanced stages. Work through the topics in sequence, then use the linked resources to deepen your understanding.</p>
+        <p className="mt-4 max-w-2xl leading-7 text-slate-600">Each subject is organized into progressive stages. Advanced stages appear when the catalogue has suitable resources, so every stage has material to study.</p>
         {!available && <p role="status" className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Resource counts are temporarily unavailable. Subject guides remain accessible.</p>}
         <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {subjectPaths.map((subject, index) => {
