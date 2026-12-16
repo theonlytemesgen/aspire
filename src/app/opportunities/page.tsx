@@ -23,17 +23,17 @@ export default async function OpportunitiesPage({ searchParams }: PageProps) {
     max_age: number | null; funding_type: string; funding_details: string | null;
     academic_requirements: string | null; required_documents: string[];
     deadline_at: string | null; deadline_timezone: string | null;
-    application_url: string; source_url: string;
+    application_url: string; source_url: string; opportunity_status: string; verification_status: string;
   }> = [];
   let available = true;
 
   try {
     const supabase = await createClient();
     let query = supabase.from("opportunities")
-      .select("id,title,organization,description,eligible_countries,education_levels,min_age,max_age,funding_type,funding_details,academic_requirements,required_documents,deadline_at,deadline_timezone,application_url,source_url")
+      .select("id,title,organization,description,eligible_countries,education_levels,min_age,max_age,funding_type,funding_details,academic_requirements,required_documents,deadline_at,deadline_timezone,application_url,source_url,opportunity_status,verification_status")
       .eq("publication_status", "published")
-      .eq("verification_status", "verified")
-      .eq("opportunity_status", "open")
+      .in("verification_status", ["verified", "needs_review"])
+      .in("opportunity_status", ["open", "upcoming"])
       .order("deadline_at", { ascending: true, nullsFirst: false })
       .limit(60);
     if (q.trim()) query = query.ilike("title", "%" + q.trim().replace(/[%_]/g, "") + "%");
@@ -102,11 +102,13 @@ export default async function OpportunitiesPage({ searchParams }: PageProps) {
                 <article key={item.id} className="border-b border-[#dfe5dd] bg-white px-5 py-7 md:px-6">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[10px] font-semibold uppercase tracking-[.15em] text-[#28735d]">{item.funding_type === "unspecified" ? "Opportunity" : item.funding_type.replaceAll("_", " ")}</span>
-                    <span className="text-[10px] text-[#78847b]">Verified source · Open</span>
+                    <span className="text-[10px] text-[#78847b]">{item.verification_status === "verified" ? "Source checked" : "Check details"} · {item.opportunity_status === "open" ? "Open" : "Upcoming"}</span>
                   </div>
                   <h2 className="mt-4 font-display text-[25px] leading-tight text-[#263a30]">{item.title}</h2>
                   <p className="mt-2 text-xs font-semibold text-[#718076]">{item.organization}</p>
                   <p className="mt-4 text-sm leading-7 text-[#59665d]">{item.description}</p>
+                  {item.verification_status !== "verified" && <p className="mt-3 border-l-2 border-[#c49b55] bg-[#f7f1e5] px-3 py-2 text-xs leading-5 text-[#755b2c]">Details need confirmation. Check the organiser’s official page for eligibility, fees and dates before relying on this listing.</p>}
+                  {item.opportunity_status === "upcoming" && <p className="mt-2 text-xs text-[#78847b]">This opportunity is listed as upcoming; applications may not be open yet.</p>}
 
                   <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-y border-[#edf0eb] py-4 text-xs">
                     <div>
@@ -135,7 +137,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps) {
                     <a href={item.application_url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#1d654f] underline decoration-[#a9bdb1] underline-offset-4 hover:decoration-[#1d654f]">Official application page ↗</a>
                     <a href={item.source_url} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-[#69766d] underline underline-offset-4 hover:text-[#174f43]">Eligibility & rules</a>
                   </div>
-                  <div className="mt-5 flex flex-wrap gap-5">
+                  {item.verification_status === "verified" && item.opportunity_status === "open" && <div className="mt-5 flex flex-wrap gap-5">
                     <form action={saveOpportunity}>
                       <input type="hidden" name="opportunityId" value={item.id} />
                       <input type="hidden" name="returnTo" value={q ? "/opportunities?q=" + encodeURIComponent(q) : "/opportunities"} />
@@ -146,7 +148,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps) {
                       <input type="hidden" name="returnTo" value={q ? "/opportunities?q=" + encodeURIComponent(q) : "/opportunities"} />
                       <button type="submit" className="text-xs font-semibold text-[#526157] hover:text-[#174f43]">Add to application tracker →</button>
                     </form>
-                  </div>
+                  </div>}
                 </article>
               ))}
             </div>
