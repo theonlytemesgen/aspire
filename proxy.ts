@@ -10,8 +10,9 @@ export async function proxy(request: NextRequest) {
   }
 
   try {
-    return getAuth().middleware({ loginUrl: "/login" })(request);
-  } catch {
+    return await getAuth().middleware({ loginUrl: "/login" })(request);
+  } catch (error) {
+    console.error("ASPIRE route authentication middleware failed.", error);
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("error", "session");
