@@ -67,7 +67,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps) {
             Find something worth applying for.
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-[#657168]">
-            Scholarships, competitions and programmes can be easy to miss. This list focuses on opportunities with an official source, clear eligibility information and a deadline we can check.
+            Scholarships, competitions and programmes can be easy to miss. Browse current and upcoming listings. Each entry shows whether its details have been checked; always confirm age, location, fees and deadlines with the organiser before applying.
           </p>
         </div>
 
@@ -88,13 +88,13 @@ export default async function OpportunitiesPage({ searchParams }: PageProps) {
           </div>
         ) : opportunities.length === 0 ? (
           <div className="mt-10 border border-[#e0e6de] bg-white p-8">
-            <h2 className="font-display text-2xl text-[#25382e]">No open listings found</h2>
-            <p className="mt-2 text-sm leading-6 text-[#657168]">Try a different search. We only display listings with a checked source and current status.</p>
+            <h2 className="font-display text-2xl text-[#25382e]">No matching listings found</h2>
+            <p className="mt-2 text-sm leading-6 text-[#657168]">Try a different search. Upcoming entries and listings awaiting a final source check are labelled clearly.</p>
           </div>
         ) : (
           <>
             <div className="mt-10 flex items-center justify-between border-b border-[#dfe5dd] pb-3">
-              <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#647269]">{opportunities.length} current listings</p>
+              <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#647269]">{opportunities.length} catalogue listings</p>
               <p className="text-xs text-[#7a867d]">Ordered by deadline</p>
             </div>
             <div className="grid gap-x-10 md:grid-cols-2">
