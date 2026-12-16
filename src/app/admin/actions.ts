@@ -64,16 +64,22 @@ export async function publishCatalogItem(formData: FormData) {
       typeof entityId !== "string" || !UUID_PATTERN.test(entityId)) redirect("/admin?error=publish");
   const { supabase } = await requireEditor();
   const table = entityType === "course" ? "courses" : "opportunities";
-  const { data: item, error: readError } = await supabase.from(table)
-    .select("id,verification_status,opportunity_status,application_open_at,deadline_at")
-    .eq("id", entityId).maybeSingle();
-  if (readError || !item || item.verification_status !== "verified" ||
-      (entityType === "opportunity" && (
+  if (entityType === "course") {
+    const { data: item, error: readError } = await supabase.from("courses")
+      .select("id,verification_status").eq("id", entityId).maybeSingle();
+    if (readError || !item || item.verification_status !== "verified") redirect("/admin?error=publish");
+  } else {
+    const { data: item, error: readError } = await supabase.from("opportunities")
+      .select("id,verification_status,opportunity_status,application_open_at,deadline_at")
+      .eq("id", entityId).maybeSingle();
+    if (readError || !item || item.verification_status !== "verified" ||
         !["open", "upcoming"].includes(item.opportunity_status) ||
         (item.deadline_at && new Date(item.deadline_at).getTime() <= Date.now()) ||
         (item.application_open_at && new Date(item.application_open_at).getTime() > Date.now() && item.opportunity_status === "open") ||
-        (item.application_open_at && new Date(item.application_open_at).getTime() <= Date.now() && item.opportunity_status === "upcoming")
-      ))) redirect("/admin?error=publish");
+        (item.application_open_at && new Date(item.application_open_at).getTime() <= Date.now() && item.opportunity_status === "upcoming")) {
+      redirect("/admin?error=publish");
+    }
+  }
   const { error } = await supabase.from(table).update({ publication_status: "published" }).eq("id", entityId);
   if (error) redirect("/admin?error=publish");
   revalidatePath("/admin"); revalidatePath(entityType === "course" ? "/courses" : "/opportunities");
@@ -109,7 +115,7 @@ export async function updateOpportunityStatus(formData: FormData) {
       ))) redirect("/admin?error=status");
 
   const { error } = await supabase.from("opportunities")
-    .update({ opportunity_status: status })
+    .update({ opportunity_status: status as "upcoming" | "open" | "closed" | "unverified" })
     .eq("id", opportunityId);
   if (error) redirect("/admin?error=status");
   revalidatePath("/admin");
