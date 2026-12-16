@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { saveOpportunity, startApplication } from "./actions";
 
 type PageProps = { searchParams: Promise<{ q?: string; saved?: string; save?: string; application?: string }> };
@@ -28,19 +28,41 @@ export default async function OpportunitiesPage({ searchParams }: PageProps) {
   let available = true;
 
   try {
-    const supabase = await createClient();
-    let query = supabase.from("opportunities")
-      .select("id,title,organization,description,eligible_countries,education_levels,min_age,max_age,funding_type,funding_details,academic_requirements,required_documents,deadline_at,deadline_timezone,application_url,source_url,opportunity_status,verification_status")
-      .eq("publication_status", "published")
-      .in("verification_status", ["verified", "needs_review"])
-      .in("opportunity_status", ["open", "upcoming"])
-      .order("deadline_at", { ascending: true, nullsFirst: false })
-      .limit(60);
-    if (q.trim()) query = query.ilike("title", "%" + q.trim().replace(/[%_]/g, "") + "%");
-    const result = await query;
-    if (result.error) available = false;
-    else opportunities = result.data ?? [];
-  } catch {
+    // Read the public catalogue through the server-only Neon connection.
+    // This avoids relying on the Data API's older public-read policy, which
+    // only allowed verified/open rows and hid upcoming/review-needed entries.
+    const sql = getDb();
+    const rows = q.trim()
+      ? await sql`
+          SELECT id, title, organization, description, eligible_countries,
+                 education_levels, min_age, max_age, funding_type, funding_details,
+                 academic_requirements, required_documents, deadline_at,
+                 deadline_timezone, application_url, source_url,
+                 opportunity_status, verification_status
+          FROM public.opportunities
+          WHERE publication_status = 'published'
+            AND verification_status IN ('verified', 'needs_review')
+            AND opportunity_status IN ('open', 'upcoming')
+            AND title ILIKE ${"%" + q.trim().replace(/[%_]/g, "") + "%"}
+          ORDER BY deadline_at ASC NULLS LAST
+          LIMIT 60
+        `
+      : await sql`
+          SELECT id, title, organization, description, eligible_countries,
+                 education_levels, min_age, max_age, funding_type, funding_details,
+                 academic_requirements, required_documents, deadline_at,
+                 deadline_timezone, application_url, source_url,
+                 opportunity_status, verification_status
+          FROM public.opportunities
+          WHERE publication_status = 'published'
+            AND verification_status IN ('verified', 'needs_review')
+            AND opportunity_status IN ('open', 'upcoming')
+          ORDER BY deadline_at ASC NULLS LAST
+          LIMIT 60
+        `;
+    opportunities = rows as unknown as typeof opportunities;
+  } catch (error) {
+    console.error("ASPIRE opportunity catalogue query failed:", error);
     available = false;
   }
 
