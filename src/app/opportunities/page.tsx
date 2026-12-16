@@ -98,7 +98,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps) {
               <p className="text-xs text-[#7a867d]">Ordered by deadline</p>
             </div>
             <div className="grid gap-x-10 md:grid-cols-2">
-              {opportunities.map((item, index) => (
+              {opportunities.map((item) => (
                 <article key={item.id} className="border-b border-[#dfe5dd] bg-white px-5 py-7 md:px-6">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[10px] font-semibold uppercase tracking-[.15em] text-[#28735d]">{item.funding_type === "unspecified" ? "Opportunity" : item.funding_type.replaceAll("_", " ")}</span>
