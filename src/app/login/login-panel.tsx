@@ -35,16 +35,19 @@ export function LoginPanel() {
     setMessage("");
     try {
       const result = mode === "signin"
-        ? await authClient.signIn.email({ email, password })
-        : await authClient.signUp.email({ email, password, name });
+        ? await authClient.signIn.email({ email: email.trim().toLowerCase(), password })
+        : await authClient.signUp.email({ email: email.trim().toLowerCase(), password, name: name.trim() });
       if (result.error) {
         setMessage(result.error.message || "Authentication failed. Please try again.");
         return;
       }
       router.push("/dashboard");
       router.refresh();
-    } catch {
-      setMessage("Authentication service is not ready yet. Please try again later.");
+    } catch (error) {
+      console.error("ASPIRE authentication request failed.", error);
+      setMessage(error instanceof TypeError
+        ? "ASPIRE could not reach the authentication service. Check your connection and try again."
+        : "ASPIRE could not complete that authentication request. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -60,12 +63,12 @@ export function LoginPanel() {
         {mode === "signup" && (
           <label className="block text-sm font-semibold text-slate-700">
             Full name
-            <input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50" />
+            <input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50" />
           </label>
         )}
         <label className="block text-sm font-semibold text-slate-700">
           Email address
-          <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50" />
+          <input required type="email" maxLength={254} autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50" />
         </label>
         <label className="block text-sm font-semibold text-slate-700">
           Password
