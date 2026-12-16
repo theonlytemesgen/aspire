@@ -1,27 +1,31 @@
 import { getAuth } from "@/lib/auth/server";
 
-// Neon Managed Auth exposes all five Better Auth HTTP methods. Keep this
-// same-origin proxy so the browser client can set and read ASPIRE cookies.
+type AuthRouteContext = {
+  params: Promise<{ path: string[] }>;
+};
+
+// Neon Managed Auth exposes all five Better Auth HTTP methods. Forward the
+// Next.js catch-all context so the handler can resolve the remaining path.
 function handlers() {
   return getAuth().handler();
 }
 
-export function GET(request: Request) {
-  return handlers().GET(request);
+export function GET(request: Request, context: AuthRouteContext) {
+  return handlers().GET(request, context);
 }
 
-export function POST(request: Request) {
-  return handlers().POST(request);
+export function POST(request: Request, context: AuthRouteContext) {
+  return handlers().POST(request, context);
 }
 
-export function PUT(request: Request) {
-  return handlers().PUT(request);
+export function PUT(request: Request, context: AuthRouteContext) {
+  return handlers().PUT(request, context);
 }
 
-export function PATCH(request: Request) {
-  return handlers().PATCH(request);
+export function PATCH(request: Request, context: AuthRouteContext) {
+  return handlers().PATCH(request, context);
 }
 
-export function DELETE(request: Request) {
-  return handlers().DELETE(request);
+export function DELETE(request: Request, context: AuthRouteContext) {
+  return handlers().DELETE(request, context);
 }
