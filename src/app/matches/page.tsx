@@ -84,7 +84,7 @@ export default async function MatchesPage() {
   const opportunities = (opportunitiesResult.data ?? []) as Opportunity[];
   const assessed = opportunities.map(item => ({ item, result: assess(item, profile) }));
   const candidates = assessed.filter(x => x.result.status !== "not-matched");
-  const unavailable = !!opportunitiesResult.error;
+  const unavailable = !!profileResult.error || !!opportunitiesResult.error;
   return <main className="min-h-screen bg-[#f5f7fc]">
     <header className="border-b border-slate-200 bg-white"><nav className="container-shell flex h-20 items-center justify-between">
       <Link href="/" className="text-lg font-black tracking-[.18em] text-[#101B35]">ASPIRE</Link>
@@ -94,7 +94,7 @@ export default async function MatchesPage() {
       <p className="eyebrow">ELIGIBILITY MATCHING</p><h1 className="mt-3 font-display text-4xl text-[#101B35]">Opportunities to explore.</h1>
       <p className="mt-3 max-w-3xl leading-7 text-slate-600">ASPIRE compares your profile with published eligibility fields. It removes opportunities that conflict with known age, education, or residence-country requirements, and flags missing information for you to check. It cannot determine official eligibility.</p>
       {profileIncomplete && <div className="mt-6 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-900">Your profile is incomplete. <Link href="/profile" className="font-bold underline">Add your education level, age, country of residence, and nationality</Link> to improve the initial screening.</div>}
-      {unavailable ? <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">The opportunity database is not available yet. Connect the ASPIRE Supabase project to activate matching.</div> :
+      {unavailable ? <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">The Neon data service is temporarily unavailable. Please try again later.</div> :
       <><div className="mt-8 grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">Potential matches to check</p><p className="mt-2 font-display text-3xl text-[#101B35]">{candidates.length}</p></div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">Conflicts with known details</p><p className="mt-2 font-display text-3xl text-[#101B35]">{assessed.length-candidates.length}</p></div>
